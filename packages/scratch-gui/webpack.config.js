@@ -229,6 +229,10 @@ const buildConfig = baseConfig.clone()
                 from: 'extensions/**',
                 to: 'static',
                 context: 'src/examples'
+            },
+            {
+                // Web app manifest, its icons and Digital Asset Links, which make the site installable as an app
+                from: 'web'
             }
         ]
     }));
