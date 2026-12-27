@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.youcantech.robot",
+      "sha256_cert_fingerprints": ["82:B1:1D:4E:52:02:0B:AE:7D:EB:73:29:D5:44:D6:CE:77:AD:34:B0:C4:1A:D0:5C:3A:28:DE:A5:8D:75:40:50"]
+    }
+  }
+]
