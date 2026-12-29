@@ -64,7 +64,8 @@ const setCategoryColors = (category, colors) => {
 /**
  * Split the WeDo 2.0 extension category into a "Motor" category and a "Sensors" category.
  * The blocks keep their `wedo2_` opcodes, so projects and the VM are unaffected. The Motor category keeps the
- * `wedo2` id, which the connection status button and connection modal are keyed on.
+ * `wedo2` id, which the connection status button and connection modal are keyed on. Both categories show coloured
+ * circles in the category menu, not the extension's icon.
  * @param {Array.<object>} categoriesXML - `{id, xml}` for each extension category, from the VM's getBlocksXML.
  * @param {object} names - translated category names.
  * @param {string} names.motor - name for the motor category.
@@ -80,6 +81,8 @@ const splitWedo2Category = (categoriesXML, names) => {
 
     const motorDom = parser.parseFromString(categoriesXML[index].xml, 'text/xml');
     const motor = motorDom.documentElement;
+    // Without a menu icon, the category menu shows a circle in the category colour, like the built-in categories.
+    motor.removeAttribute('iconURI');
     const sensors = motor.cloneNode(true);
 
     for (const block of Array.from(motor.children)) {

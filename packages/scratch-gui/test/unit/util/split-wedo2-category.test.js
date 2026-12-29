@@ -34,7 +34,7 @@ describe('splitWedo2Category', () => {
         expect(motor.getAttribute('name')).toBe('Motor');
         expect(motor.getAttribute('toolboxitemid')).toBe('wedo2');
         expect(motor.getAttribute('showStatusButton')).toBe('true');
-        expect(motor.getAttribute('iconURI')).toBe('icon');
+        expect(motor.hasAttribute('iconURI')).toBe(false);
         expect(blockTypes(motor)).toEqual(['wedo2_motorOnFor', 'wedo2_setLightHue']);
         expect(motor.querySelector('field[name="NUM"]').textContent).toBe('1');
 
@@ -42,6 +42,7 @@ describe('splitWedo2Category', () => {
         expect(sensors.getAttribute('name')).toBe('Sensors');
         expect(sensors.getAttribute('toolboxitemid')).toBe('wedo2Sensors');
         expect(sensors.hasAttribute('showStatusButton')).toBe(false);
+        expect(sensors.hasAttribute('iconURI')).toBe(false);
         expect(sensors.getAttribute('colour')).toBe(WEDO2_COLORS.sensors.colourPrimary);
         expect(sensors.getAttribute('secondaryColour')).toBe(WEDO2_COLORS.sensors.colourTertiary);
         expect(motor.getAttribute('colour')).toBe(WEDO2_COLORS.motor.colourPrimary);
