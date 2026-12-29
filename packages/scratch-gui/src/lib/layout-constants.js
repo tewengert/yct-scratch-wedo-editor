@@ -37,8 +37,8 @@ const STAGE_DISPLAY_SIZES = keyMirror({
     small: null
 });
 
-// zoom level to start with
-const BLOCKS_DEFAULT_SCALE = 0.675;
+// Zoom level to start with: larger than Scratch's 0.675 so young kids can see the block icons easily.
+const BLOCKS_DEFAULT_SCALE = 0.9;
 
 const STAGE_DISPLAY_SCALES = {};
 STAGE_DISPLAY_SCALES[STAGE_DISPLAY_SIZES.large] = 1; // large mode, wide browser (standard)

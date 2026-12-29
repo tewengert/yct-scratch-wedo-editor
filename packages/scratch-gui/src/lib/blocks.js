@@ -1,4 +1,5 @@
 import defineIconBlocks from './icon-blocks';
+import {BLOCKS_DEFAULT_SCALE} from './layout-constants';
 
 /**
  * Connect scratch blocks with the vm
@@ -328,6 +329,11 @@ export default function (vm) {
     ScratchBlocks.utils.is3dSupported = function () {
         return true;
     };
+
+    // Draw the palette at the blocks area's starting zoom, so a block keeps its size when dragged out, and widen it
+    // to match: scratch-blocks fixes the palette at scale 0.675 and 250px wide.
+    ScratchBlocks.CheckableContinuousFlyout.prototype.getFlyoutScale = () => BLOCKS_DEFAULT_SCALE;
+    ScratchBlocks.CheckableContinuousFlyout.prototype.getWidth = () => Math.round(250 * BLOCKS_DEFAULT_SCALE / 0.675);
 
     defineIconBlocks(ScratchBlocks);
 
