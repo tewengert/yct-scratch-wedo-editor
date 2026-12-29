@@ -1,5 +1,6 @@
 import * as ScratchBlocks from 'scratch-blocks';
 import {defaultColors} from './settings/color-mode';
+import {WEDO2_MOTOR_ID, WEDO2_SENSORS_ID} from './split-wedo2-category';
 
 const categorySeparator = '<sep gap="36"/>';
 
@@ -312,7 +313,8 @@ const xmlClose = '</xml>';
  * when isInitialSetup is true.
  * @param {?string} targetId - The current editing target
  * @param {?Array.<object>} categoriesXML - optional array of `{id,xml}` for categories. This can include both core
- * and other extensions: core extensions will be placed in the normal Scratch order; others will go at the bottom.
+ * and other extensions: core extensions and the robot's Motor and Sensors are placed in this editor's order; others
+ * go at the bottom.
  * @property {string} id - the extension / category ID.
  * @property {string} xml - the `<category>...</category>` XML for this extension / category.
  * @param {?string} _costumeName - Unused: the Looks category is hidden in this editor.
@@ -340,6 +342,10 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     // Motion, Looks, Sound and Sensing are hidden in this editor, including any replacement XML given for them.
     ['motion', 'looks', 'sound', 'sensing'].forEach(moveCategory);
     const eventsXML = moveCategory('event') || events(isInitialSetup, isStage, targetId, colors.event);
+    // The robot's Motor and Sensors come right after Events; they are absent until the WeDo 2.0 extension loads.
+    const robotXML = [moveCategory(WEDO2_MOTOR_ID), moveCategory(WEDO2_SENSORS_ID)]
+        .filter(Boolean)
+        .flatMap(xml => [xml, gap]);
     const controlXML = moveCategory('control') || control(isInitialSetup, isStage, targetId, colors.control);
     const operatorsXML = moveCategory('operators') || operators(isInitialSetup, isStage, targetId, colors.operators);
     const variablesXML = moveCategory('data') || variables(isInitialSetup, isStage, targetId, colors.data);
@@ -348,6 +354,7 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     const everything = [
         xmlOpen,
         eventsXML, gap,
+        ...robotXML,
         controlXML, gap,
         operatorsXML, gap,
         variablesXML, gap,

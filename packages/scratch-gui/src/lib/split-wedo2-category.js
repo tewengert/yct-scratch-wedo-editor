@@ -108,6 +108,7 @@ const splitWedo2Category = (categoriesXML, names) => {
 };
 
 export {
+    WEDO2_ID as WEDO2_MOTOR_ID,
     SENSORS_ID as WEDO2_SENSORS_ID,
     WEDO2_COLORS,
     colorWedo2Blocks,

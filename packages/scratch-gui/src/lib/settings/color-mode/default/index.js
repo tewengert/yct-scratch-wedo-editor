@@ -25,11 +25,12 @@ const blockColors = {
         colourTertiary: '#CF8B17',
         colourQuaternary: '#CF8B17'
     },
+    // Events uses Scratch's Motion blue (Motion is hidden in this editor) so it stands apart from Control's orange.
     event: {
-        colourPrimary: '#FFBF00',
-        colourSecondary: '#E6AC00',
-        colourTertiary: '#CC9900',
-        colourQuaternary: '#CC9900'
+        colourPrimary: '#4C97FF',
+        colourSecondary: '#4280D7',
+        colourTertiary: '#3373CC',
+        colourQuaternary: '#3373CC'
     },
     sensing: {
         colourPrimary: '#5CB1D6',
