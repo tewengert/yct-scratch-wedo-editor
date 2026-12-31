@@ -65,3 +65,33 @@ test('the light turns off when the stop button is pressed and when the program e
     delete global.window;
     t.end();
 });
+
+test('motor power is a level from 0 to 9: 0 is off, 1 is 25% and 9 is 100%, evenly spaced', t => {
+    global.window = global;
+    const wedo2 = new WeDo2(new Runtime());
+    const motor = {turnOn: () => {}};
+    wedo2._peripheral.motor = () => motor;
+    const powerFor = POWER => {
+        wedo2.startMotorPower({POWER});
+        return motor.power;
+    };
+    t.same([0, 1, 2, 5, 8, 9].map(powerFor), [0, 25, 34.375, 62.5, 90.625, 100]);
+    t.equal(powerFor(999999999), 100, 'big numbers are full power');
+    t.equal(powerFor(100), 100, 'old projects\' default of 100 is still full power');
+    t.equal(powerFor(-5), 0, 'negative numbers are off');
+    t.equal(powerFor(4.4), powerFor(4), 'levels are whole numbers');
+    t.equal(powerFor('hello'), 0, 'text is off');
+    delete global.window;
+    t.end();
+});
+
+test('the distance comparison checks the distance right now', t => {
+    const wedo2 = new WeDo2(new Runtime());
+    const block = wedo2.getInfo().blocks.find(info => info.opcode === 'isDistance');
+    t.equal(block.blockType, BlockType.BOOLEAN);
+    t.same(Object.keys(block.arguments), ['OP', 'REFERENCE']);
+    Object.defineProperty(wedo2._peripheral, 'distance', {get: () => 30});
+    t.equal(wedo2[block.func || block.opcode]({OP: '<', REFERENCE: 50}), true);
+    t.equal(wedo2[block.func || block.opcode]({OP: '>', REFERENCE: 50}), false);
+    t.end();
+});

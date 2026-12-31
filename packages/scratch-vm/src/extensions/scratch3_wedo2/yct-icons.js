@@ -12,7 +12,7 @@ module.exports = {
     },
     "distance": {
         "width": 24,
-        "body": "<rect x=\"2\" y=\"8\" width=\"7\" height=\"8\" rx=\"1.5\"/><path d=\"M12 9a4 4 0 0 1 0 6M15 7a7 7 0 0 1 0 10M18 5a10 10 0 0 1 0 14\"/>"
+        "body": "<path d=\"M1.5 12c1.8-3.3 3.6-5 5.5-5s3.7 1.7 5.5 5c-1.8 3.3-3.6 5-5.5 5s-3.7-1.7-5.5-5z\"/><circle cx=\"7\" cy=\"12\" r=\"1.8\"/><path d=\"M15.5 12h7M19.5 9l3 3-3 3\"/>"
     },
     "forever": {
         "width": 24,
@@ -71,6 +71,6 @@ module.exports = {
     },
     "tilt": {
         "width": 24,
-        "body": "<path d=\"M5 18l14-6\"/><path d=\"M3 21h18\"/><path d=\"M14 5a7 7 0 0 1 4 5\"/><path d=\"M18 7v3h-3\"/>"
+        "body": "<path d=\"M3 12l18-7\"/><path d=\"M13.6 22a13 13 0 0 0 2.2-9.8\"/><path d=\"M13.9 15.5l1.9-3.3 2.9 2.5\"/>"
     }
 };

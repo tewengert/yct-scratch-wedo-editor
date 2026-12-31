@@ -18,6 +18,7 @@
         "wedo2_whenDistance",
         "wedo2_whenTilted",
         "wedo2_getDistance",
+        "wedo2_isDistance",
         "wedo2_isTilted",
         "wedo2_getTiltAngle"
     ],

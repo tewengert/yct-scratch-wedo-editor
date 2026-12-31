@@ -41,7 +41,7 @@ A file that starts any other way is shown with its own colours, as `stop-sign.sv
 | `distance.svg` | the distance sensor blocks |
 | `tilt.svg` | the tilt sensor blocks |
 | `on.svg`, `off.svg` | turn the motor on, turn the motor off |
-| `power.svg` | set motor power |
+| `power.svg` | set motor power (a level from 0 to 9) |
 | `direction.svg` | set motor direction |
 | `measure.svg` | the ↔ on the distance reporter |
 | `angle.svg` | the angle on the tilt angle reporter |

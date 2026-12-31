@@ -229,18 +229,11 @@ class WeDo2Motor {
     }
 
     /**
-     * @param {int} value - this motor's new power level, in the range [0,100].
+     * @param {number} value - the power the hub drives this motor at, in the range [0,100]. Below about 25 the motor
+     * can't overcome friction; Scratch3WeDo2Blocks.motorPowerForLevel keeps blocks above that.
      */
     set power (value) {
-        const p = Math.max(0, Math.min(value, 100));
-        // Lego Wedo 2.0 hub only turns motors at power range [30 - 100], so
-        // map value from [0 - 100] to [30 - 100].
-        if (p === 0) {
-            this._power = 0;
-        } else {
-            const delta = 100 / p;
-            this._power = 30 + (70 / delta);
-        }
+        this._power = MathUtil.clamp(value, 0, 100);
     }
 
     /**
@@ -912,6 +905,18 @@ class Scratch3WeDo2Blocks {
     /**
      * @returns {number} - the tilt sensor counts as "tilted" if its tilt angle meets or exceeds this threshold.
      */
+    /**
+     * The power block takes a level from 0 to 9, which kids can type. 0 turns the motor off, and 1 to 9 are evenly
+     * spaced from 25% (the least that overcomes friction) to 100%. Other numbers are rounded and clamped, so the 100
+     * that older projects saved is full power.
+     * @param {*} level - the block's POWER argument.
+     * @returns {number} the power to drive the motor at, in the range [0,100].
+     */
+    static motorPowerForLevel (level) {
+        const clamped = MathUtil.clamp(Math.round(Cast.toNumber(level)), 0, 9);
+        return clamped === 0 ? 0 : 25 + ((clamped - 1) * 75 / 8);
+    }
+
     static get TILT_THRESHOLD () {
         return 15;
     }
@@ -998,7 +1003,7 @@ class Scratch3WeDo2Blocks {
                         },
                         POWER: {
                             type: ArgumentType.NUMBER,
-                            defaultValue: 100
+                            defaultValue: 9
                         }
                     }
                 },
@@ -1094,6 +1099,25 @@ class Scratch3WeDo2Blocks {
                         MEASURE: {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.MEASURE
+                        }
+                    }
+                },
+                {
+                    opcode: 'isDistance',
+                    text: '[OP] [REFERENCE]',
+                    blockIconURI: WeDo2Icons.DISTANCE,
+                    blockType: BlockType.BOOLEAN,
+                    // The same check as the "when distance" hat, for use inside if, wait until and repeat until.
+                    func: 'whenDistance',
+                    arguments: {
+                        OP: {
+                            type: ArgumentType.STRING,
+                            menu: 'OP',
+                            defaultValue: '<'
+                        },
+                        REFERENCE: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: 50
                         }
                     }
                 },
@@ -1352,14 +1376,14 @@ class Scratch3WeDo2Blocks {
     /**
      * Set the motor's power and turn it on.
      * @param {object} args - the block's arguments.
-     * @property {int} POWER - the new power level for the motor(s).
+     * @property {number} POWER - the power level, 0 to 9 (see motorPowerForLevel).
      * @returns {Promise} - a Promise that resolves after some delay.
      */
     startMotorPower (args) {
         this._forEachMotor(motorIndex => {
             const motor = this._peripheral.motor(motorIndex);
             if (motor) {
-                motor.power = MathUtil.clamp(Cast.toNumber(args.POWER), 0, 100);
+                motor.power = Scratch3WeDo2Blocks.motorPowerForLevel(args.POWER);
                 motor.turnOn();
             }
         });
