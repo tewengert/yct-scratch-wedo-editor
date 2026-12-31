@@ -16,6 +16,9 @@ import extensionData from '../lib/libraries/extensions/index.jsx';
 import CustomProcedures from './custom-procedures.jsx';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import {BLOCKS_DEFAULT_SCALE, STAGE_DISPLAY_SIZES} from '../lib/layout-constants';
+
+// Blocks that show or hide a variable's or list's value on the stage, which this editor hides.
+const MONITOR_BLOCKS = ['data_showvariable', 'data_hidevariable', 'data_showlist', 'data_hidelist'];
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
 import defineDynamicBlock from '../lib/define-dynamic-block';
@@ -130,7 +133,8 @@ class Blocks extends React.Component {
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
         this.workspace.registerToolboxCategoryCallback(
             'VARIABLE',
-            this.ScratchBlocks.ScratchVariables.getVariablesCategory
+            workspace => this.ScratchBlocks.ScratchVariables.getVariablesCategory(workspace)
+                .filter(element => !MONITOR_BLOCKS.includes(element.getAttribute('type')))
         );
         this.workspace.registerToolboxCategoryCallback(
             'PROCEDURE',

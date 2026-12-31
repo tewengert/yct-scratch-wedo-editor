@@ -10,12 +10,8 @@ const iconURI = (body, colour, width = 24) => `data:image/svg+xml;charset=utf-8,
     `stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
 )}`;
 
-const HOURGLASS = '<path d="M5 2.5h14M5 21.5h14" stroke-width="2.4"/>' +
-    '<path d="M7 2.5v2c0 3 2.5 5 5 7.5c2.5-2.5 5-4.5 5-7.5v-2"/>' +
-    '<path d="M7 21.5v-2c0-3 2.5-5 5-7.5c2.5 2.5 5 4.5 5 7.5v2"/>' +
-    '<path d="M9.3 7.5h5.4L12 10.2z" fill="currentColor" stroke="none"/>' +
-    '<path d="M12 12v4" stroke-width="1.2"/>' +
-    '<path d="M8.6 20.3c.3-2 1.6-3.2 3.4-4c1.8.8 3.1 2 3.4 4z" fill="currentColor" stroke="none"/>';
+// The same stopwatch as the WeDo 2.0 blocks' "for N seconds" timer.
+const STOPWATCH = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>';
 const LOOP = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke-width="2.4"/>' +
     '<path d="M19.8 3.5v4.2h-4.2" stroke-width="2.4"/>';
 const INFINITY = '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1.3-6-4z"/>';
@@ -110,7 +106,7 @@ const defineIconBlocks = function (ScratchBlocks) {
                 image(iconURI(SPEAKING_HEAD, textColour(this)),
                     translate('EVENT_BROADCASTANDWAIT', 'broadcast %1 and wait').replace(' %1', '')),
                 {type: 'input_value', name: 'BROADCAST_INPUT'},
-                image(iconURI(HOURGLASS, textColour(this)), '*')
+                image(iconURI(STOPWATCH, textColour(this)), '*')
             ],
             extensions: ['colours_event', 'shape_statement']
         });
@@ -121,7 +117,7 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'control_wait',
             message0: '%1 %2',
             args0: [
-                image(iconURI(HOURGLASS, textColour(this)), translate('CONTROL_WAIT', 'wait %1 seconds')),
+                image(iconURI(STOPWATCH, textColour(this)), translate('CONTROL_WAIT', 'wait %1 seconds')),
                 {type: 'input_value', name: 'DURATION'}
             ],
             extensions: ['colours_control', 'shape_statement']
@@ -176,7 +172,7 @@ const defineIconBlocks = function (ScratchBlocks) {
         this.jsonInit({
             message0: '%1 %2 %3',
             args0: [
-                image(iconURI(HOURGLASS, textColour(this)),
+                image(iconURI(STOPWATCH, textColour(this)),
                     translate('CONTROL_WAITUNTIL', 'wait until %1').replace(' %1', '')),
                 until,
                 {type: 'input_value', name: 'CONDITION', check: 'Boolean'}

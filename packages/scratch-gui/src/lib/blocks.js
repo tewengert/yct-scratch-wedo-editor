@@ -335,6 +335,11 @@ export default function (vm) {
     ScratchBlocks.CheckableContinuousFlyout.prototype.getFlyoutScale = () => BLOCKS_DEFAULT_SCALE;
     ScratchBlocks.CheckableContinuousFlyout.prototype.getWidth = () => Math.round(250 * BLOCKS_DEFAULT_SCALE / 0.675);
 
+    // Reporters get no checkbox in the palette. The checkbox shows the reporter's value on the stage, which this
+    // editor hides.
+    ScratchBlocks.Extensions.unregister('monitor_block');
+    ScratchBlocks.Extensions.register('monitor_block', () => {});
+
     defineIconBlocks(ScratchBlocks);
 
     return ScratchBlocks;
