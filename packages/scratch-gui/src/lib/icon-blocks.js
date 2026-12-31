@@ -5,8 +5,8 @@ import {getColorsForMode} from './settings/color-mode';
  * Only the drawing changes: inputs keep their names, so projects and the VM are unaffected.
  */
 
-const iconURI = (body, colour) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${colour}" color="${colour}" ` +
+const iconURI = (body, colour, width = 24) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 24" fill="none" stroke="${colour}" color="${colour}" ` +
     `stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
 )}`;
 
@@ -19,6 +19,17 @@ const HOURGLASS = '<path d="M5 2.5h14M5 21.5h14" stroke-width="2.4"/>' +
 const LOOP = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke-width="2.4"/>' +
     '<path d="M19.8 3.5v4.2h-4.2" stroke-width="2.4"/>';
 const INFINITY = '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1.3-6-4z"/>';
+// One path splitting in two, then a question mark: the program picks a way to go. It is 34 wide, not 24.
+const FORK_WIDTH = 34;
+const FORK = '<path d="M2 12h5c4.5 0 5-7 10.5-7M7 12c4.5 0 5 7 10.5 7" stroke-width="2.4"/>' +
+    '<path d="M14.8 2.3L17.5 5l-2.7 2.7M14.8 16.3l2.7 2.7l-2.7 2.7" stroke-width="2.4"/>' +
+    '<path d="M22.5 8.5a4 4 0 1 1 5.6 3.6c-1.2.5-1.6 1.3-1.6 2.5v.8" stroke-width="2.4"/>' +
+    '<circle cx="26.5" cy="19.5" r="1.5" fill="currentColor" stroke="none"/>';
+// The red stop sign from the menu bar's stop button.
+const STOP_SIGN_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><polygon fill="#EC5959" stroke="#B84848" ' +
+    'stroke-linejoin="round" points="4.3,0.5 9.7,0.5 13.5,4.3 13.5,9.7 9.7,13.5 4.3,13.5 0.5,9.7 0.5,4.3"/></svg>'
+)}`;
 // A head in profile, speaking: sound waves spread out from its mouth.
 const SPEAKING_HEAD = '<path d="M4.5 21v-3.4C3 16.3 2 14.5 2 12.2A6 6 0 0 1 8 6c2.9 0 4.6 2 4.9 4.4' +
     'l1.2 2.3l-1.2.4v1.8a1.5 1.5 0 0 1-1.5 1.5H9.8V21"/>' +
@@ -41,6 +52,12 @@ const defineIconBlocks = function (ScratchBlocks) {
     const textColour = block => getColorsForMode(mediaWorkspace(block).getTheme().name).text;
     const image = (src, alt, size = 28) => ({type: 'field_image', src, width: size, height: size, alt});
     const loopImage = (block, alt) => image(iconURI(LOOP, textColour(block)), alt);
+    const forkImage = block => ({
+        ...image(iconURI(FORK, textColour(block), FORK_WIDTH),
+            translate('CONTROL_IF', 'if %1 then').replace(' %1', '')),
+        width: 28 * FORK_WIDTH / 24
+    });
+    const until = {type: 'field_label', text: translate('YCT_CONTROL_UNTIL', 'until')};
 
     ScratchBlocks.Blocks.event_whenflagclicked.init = function () {
         this.jsonInit({
@@ -116,14 +133,11 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'control_repeat',
             message0: '%1 %2',
             message1: '%1', // Statement
-            message2: '%1', // Icon
-            lastDummyAlign2: 'RIGHT',
             args0: [
                 loopImage(this, translate('CONTROL_REPEAT', 'repeat %1')),
                 {type: 'input_value', name: 'TIMES'}
             ],
             args1: [{type: 'input_statement', name: 'SUBSTACK'}],
-            args2: [{...loopImage(this, '*'), width: 24, height: 24, flip_rtl: true}],
             extensions: ['colours_control', 'shape_statement']
         });
     };
@@ -133,16 +147,83 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'control_forever',
             message0: '%1 %2',
             message1: '%1', // Statement
-            message2: '%1', // Icon
-            lastDummyAlign2: 'RIGHT',
             args0: [
                 loopImage(this, translate('CONTROL_FOREVER', 'forever')),
                 image(iconURI(INFINITY, textColour(this)), translate('CONTROL_FOREVER', 'forever'))
             ],
             args1: [{type: 'input_statement', name: 'SUBSTACK'}],
-            args2: [{...loopImage(this, '*'), width: 24, height: 24, flip_rtl: true}],
             extensions: ['colours_control', 'shape_end']
         });
+    };
+
+    // The loop blocks leave out Scratch's arrow at the bottom of the loop: the loop icon at the top already shows it.
+
+    ScratchBlocks.Blocks.control_repeat_until.init = function () {
+        this.jsonInit({
+            message0: '%1 %2 %3',
+            message1: '%1', // Statement
+            args0: [
+                loopImage(this, translate('CONTROL_REPEATUNTIL', 'repeat until %1').replace(' %1', '')),
+                until,
+                {type: 'input_value', name: 'CONDITION', check: 'Boolean'}
+            ],
+            args1: [{type: 'input_statement', name: 'SUBSTACK'}],
+            extensions: ['colours_control', 'shape_statement']
+        });
+    };
+
+    ScratchBlocks.Blocks.control_wait_until.init = function () {
+        this.jsonInit({
+            message0: '%1 %2 %3',
+            args0: [
+                image(iconURI(HOURGLASS, textColour(this)),
+                    translate('CONTROL_WAITUNTIL', 'wait until %1').replace(' %1', '')),
+                until,
+                {type: 'input_value', name: 'CONDITION', check: 'Boolean'}
+            ],
+            extensions: ['colours_control', 'shape_statement']
+        });
+    };
+
+    ScratchBlocks.Blocks.control_if.init = function () {
+        this.jsonInit({
+            type: 'control_if',
+            message0: '%1 %2',
+            message1: '%1', // Statement
+            args0: [
+                forkImage(this),
+                {type: 'input_value', name: 'CONDITION', check: 'Boolean'}
+            ],
+            args1: [{type: 'input_statement', name: 'SUBSTACK'}],
+            extensions: ['colours_control', 'shape_statement']
+        });
+    };
+
+    ScratchBlocks.Blocks.control_if_else.init = function () {
+        this.jsonInit({
+            type: 'control_if_else',
+            message0: '%1 %2',
+            message1: '%1',
+            message2: ScratchBlocks.Msg.CONTROL_ELSE,
+            message3: '%1',
+            args0: [
+                forkImage(this),
+                {type: 'input_value', name: 'CONDITION', check: 'Boolean'}
+            ],
+            args1: [{type: 'input_statement', name: 'SUBSTACK'}],
+            args3: [{type: 'input_statement', name: 'SUBSTACK2'}],
+            extensions: ['colours_control', 'shape_statement']
+        });
+    };
+
+    // Swap the "stop" label for a stop sign. The menu of what to stop works as scratch-blocks has it.
+    const initStop = ScratchBlocks.Blocks.control_stop.init;
+    ScratchBlocks.Blocks.control_stop.init = function () {
+        initStop.call(this);
+        const label = this.inputList[0].fieldRow[0];
+        this.inputList[0].removeField(label.name, true);
+        this.inputList[0].insertFieldAt(0, new ScratchBlocks.FieldImage(STOP_SIGN_URI, 26, 26,
+            translate('CONTROL_STOP', 'stop')));
     };
 };
 
