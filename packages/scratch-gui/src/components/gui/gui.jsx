@@ -5,10 +5,14 @@ import React, {useEffect, useCallback} from 'react';
 import {defineMessages, FormattedMessage, useIntl} from 'react-intl';
 import {connect} from 'react-redux';
 import MediaQuery from 'react-responsive';
+import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
+import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from '@scratch/scratch-vm';
 import Renderer from '@scratch/scratch-render';
 
 import Blocks from '../../containers/blocks.jsx';
+import CostumeTab from '../../containers/costume-tab.jsx';
+import SoundTab from '../../containers/sound-tab.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
 import Loader from '../loader/loader.jsx';
 import Box from '../box/box.jsx';
@@ -33,6 +37,9 @@ import {DEFAULT_THEME, themeMap} from '../../lib/settings/theme/index.js';
 import {AccountMenuOptionsPropTypes} from '../../lib/account-menu-options';
 
 import styles from './gui.css';
+import codeIcon from './icon--code.svg';
+import costumesIcon from './icon--costumes.svg';
+import soundsIcon from './icon--sounds.svg';
 import DebugModal from '../debug-modal/debug-modal.jsx';
 import {setPlatform} from '../../reducers/platform.js';
 import {setTheme} from '../../reducers/settings.js';
@@ -50,6 +57,11 @@ const ariaMessages = defineMessages({
         id: 'gui.aria.editor',
         defaultMessage: 'Editor',
         description: 'accessibility label for the main editor area'
+    },
+    tabList: {
+        id: 'gui.aria.tabList',
+        defaultMessage: 'Tab list',
+        description: 'accessibility label for the editor tab list'
     },
     codePanel: {
         id: 'gui.aria.codePanel',
@@ -76,6 +88,11 @@ const ariaMessages = defineMessages({
         defaultMessage: 'Backpack',
         description: 'accessibility label for the backpack'
     },
+    stageAndTarget: {
+        id: 'gui.aria.stageAndTarget',
+        defaultMessage: 'Stage and target',
+        description: 'accessibility label for stage and target area'
+    },
     stage: {
         id: 'gui.aria.stage',
         defaultMessage: 'Stage',
@@ -94,8 +111,8 @@ let isRendererSupported = null;
 
 const GUIComponent = props => {
     const intl = useIntl();
-    // Props for the stage, sprite pane and Costumes/Sounds tabs, which this editor hides, are still named here so
-    // they stay out of componentProps, which is spread onto the page.
+    // Props for the sprite pane, which this editor hides, are still named here so they stay out of componentProps,
+    // which is spread onto the page.
     const {
         accountMenuOptions,
         activeTabIndex,
@@ -214,6 +231,15 @@ const GUIComponent = props => {
         }
     }, [theme, hasActiveMembership, props.setTheme]);
 
+
+    const tabClassNames = {
+        tabs: styles.tabs,
+        tab: classNames(tabStyles.reactTabsTab, styles.tab),
+        tabList: classNames(tabStyles.reactTabsTabList, styles.tabList),
+        tabPanel: classNames(tabStyles.reactTabsTabPanel, styles.tabPanel),
+        tabPanelSelected: classNames(tabStyles.reactTabsTabPanelSelected, styles.isSelected),
+        tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
+    };
 
     const onCloseDebugModal = useCallback(() => {
         if (onDebugModalClose) {
@@ -359,29 +385,135 @@ const GUIComponent = props => {
                             className={styles.editorWrapper}
                             element="main"
                         >
-                            <Box
-                                className={styles.blocksWrapper}
-                                role="region"
-                                aria-label={intl.formatMessage(ariaMessages.codePanel)}
-                                element="section"
+                            <Tabs
+                                forceRenderTabPanel
+                                className={tabClassNames.tabs}
+                                selectedIndex={activeTabIndex}
+                                selectedTabClassName={tabClassNames.tabSelected}
+                                selectedTabPanelClassName={tabClassNames.tabPanelSelected}
+                                onSelect={onActivateTab}
+
+                                // TODO: focusTabOnClick should be true for accessibility, but currently conflicts
+                                // with nudge operations in the paint editor. We'll likely need to manage focus
+                                // differently within the paint editor before we can turn this back on.
+                                // Repro steps:
+                                // 1. Click the Costumes tab
+                                // 2. Select something in the paint editor (say, the cat's face)
+                                // 3. Press the left or right arrow key
+                                // Desired behavior: the face should nudge left or right
+                                // Actual behavior: the Code or Sounds tab is now focused
+                                focusTabOnClick={false}
                             >
-                                <Blocks
-                                    key={`${blocksId}/${colorMode}/${theme}`}
-                                    canUseCloud={canUseCloud}
-                                    grow={1}
-                                    isVisible={blocksTabVisible}
-                                    options={{
-                                        media: `${basePath}static/${colorModeMap[colorMode].blocksMediaFolder}/`
-                                    }}
-                                    stageSize={stageSize}
-                                    theme={theme}
-                                    vm={vm}
-                                    colorMode={colorMode}
-                                />
-                            </Box>
-                            <Box className={styles.watermark}>
-                                <Watermark />
-                            </Box>
+                                <Box
+                                    role="region"
+                                    aria-label={intl.formatMessage(ariaMessages.tabList)}
+                                >
+                                    <TabList
+                                        className={tabClassNames.tabList}
+                                        role="tablist"
+                                    >
+                                        <Tab
+                                            className={tabClassNames.tab}
+                                            tabIndex="0"
+                                            role="tab"
+                                        >
+                                            <img
+                                                draggable={false}
+                                                src={codeIcon}
+                                            />
+                                            <FormattedMessage
+                                                defaultMessage="Code"
+                                                description="Button to get to the code panel"
+                                                id="gui.gui.codeTab"
+                                            />
+                                        </Tab>
+                                        <Tab
+                                            className={tabClassNames.tab}
+                                            onClick={onActivateCostumesTab}
+                                            role="tab"
+                                            tabIndex="0"
+                                        >
+                                            <img
+                                                draggable={false}
+                                                src={costumesIcon}
+                                            />
+                                            <FormattedMessage
+                                                defaultMessage="Pictures"
+                                                description="Button to get to the panel of the backdrops"
+                                                id="yct.gui.picturesTab"
+                                            />
+                                        </Tab>
+                                        <Tab
+                                            className={tabClassNames.tab}
+                                            onClick={onActivateSoundsTab}
+                                            role="tab"
+                                            tabIndex="0"
+                                        >
+                                            <img
+                                                draggable={false}
+                                                src={soundsIcon}
+                                            />
+                                            <FormattedMessage
+                                                defaultMessage="Sounds"
+                                                description="Button to get to the sounds panel"
+                                                id="gui.gui.soundsTab"
+                                            />
+                                        </Tab>
+                                    </TabList>
+                                </Box>
+                                <TabPanel
+                                    className={tabClassNames.tabPanel}
+                                    role="tabpanel"
+                                >
+                                    <Box
+                                        className={styles.blocksWrapper}
+                                        role="region"
+                                        aria-label={intl.formatMessage(ariaMessages.codePanel)}
+                                        element="section"
+                                    >
+                                        <Blocks
+                                            key={`${blocksId}/${colorMode}/${theme}`}
+                                            canUseCloud={canUseCloud}
+                                            grow={1}
+                                            isVisible={blocksTabVisible}
+                                            options={{
+                                                media: `${basePath}static/${colorModeMap[colorMode].blocksMediaFolder}/`
+                                            }}
+                                            stageSize={stageSize}
+                                            theme={theme}
+                                            vm={vm}
+                                            colorMode={colorMode}
+                                        />
+                                    </Box>
+                                    <Box className={styles.watermark}>
+                                        <Watermark />
+                                    </Box>
+                                </TabPanel>
+                                <TabPanel
+                                    className={tabClassNames.tabPanel}
+                                    role="tabpanel"
+                                >
+                                    {costumesTabVisible ? <CostumeTab
+                                        ariaLabel={targetIsStage ? intl.formatMessage(ariaMessages.backdropsPanel) :
+                                            intl.formatMessage(ariaMessages.costumesPanel)}
+                                        ariaRole="region"
+                                        vm={vm}
+                                        onNewLibraryBackdropClick={onNewLibraryBackdropClick}
+                                        onNewLibraryCostumeClick={onNewLibraryCostumeClick}
+                                    /> : null}
+                                </TabPanel>
+                                <TabPanel
+                                    className={tabClassNames.tabPanel}
+                                    role="tabpanel"
+                                >
+                                    {soundsTabVisible ?
+                                        <SoundTab
+                                            ariaLabel={intl.formatMessage(ariaMessages.soundsPanel)}
+                                            ariaRole="region"
+                                            vm={vm}
+                                        /> : null}
+                                </TabPanel>
+                            </Tabs>
                             {backpackVisible && backpackConfigured ? (
                                 <Backpack
                                     host={backpackHost}
@@ -389,6 +521,31 @@ const GUIComponent = props => {
                                     ariaLabel={intl.formatMessage(ariaMessages.backpack)}
                                 />
                             ) : null}
+                        </Box>
+                        <Box
+                            role="complementary"
+                            aria-label={intl.formatMessage(ariaMessages.stageAndTarget)}
+                            className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}
+                            element="aside"
+                        >
+                            <StageWrapper
+                                isFullScreen={isFullScreen}
+                                isRendererSupported={isRendererSupported}
+                                isRtl={isRtl}
+                                isCreating={isCreating}
+                                stageSize={stageSize}
+                                vm={vm}
+                                ariaRole="region"
+                                ariaLabel={intl.formatMessage(ariaMessages.stage)}
+                                manuallySaveThumbnails={manuallySaveThumbnails}
+                                onSetManualThumbnail={onSetManualThumbnail}
+                                onSetManualThumbnailButtonClick={onSetManualThumbnailButtonClick}
+                                loading={loading}
+                                showNewFeatureCallouts={showNewFeatureCallouts}
+                                userOwnsProject={userOwnsProject}
+                                username={username}
+                                onUpdateProjectThumbnail={onUpdateProjectThumbnail}
+                            />
                         </Box>
                     </Box>
                     <DragLayer />

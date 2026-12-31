@@ -1,0 +1,86 @@
+{
+    "hiddenCategories": ["motion", "sensing"],
+    "events": [
+        "event_whenflagclicked",
+        "---",
+        "event_whenbroadcastreceived",
+        "event_broadcast",
+        "event_broadcastandwait"
+    ],
+    "motor": [
+        "wedo2_motorOnFor",
+        "wedo2_motorOn",
+        "wedo2_motorOff",
+        "wedo2_startMotorPower",
+        "wedo2_setMotorDirection"
+    ],
+    "sensors": [
+        "wedo2_whenDistance",
+        "wedo2_whenTilted",
+        "wedo2_getDistance",
+        "wedo2_isTilted",
+        "wedo2_getTiltAngle"
+    ],
+    "output": [
+        "wedo2_setLightHue",
+        "---",
+        "sound_play",
+        "sound_playuntildone",
+        "sound_stopallsounds",
+        "---",
+        "sound_changevolumeby",
+        "sound_setvolumeto",
+        "---",
+        "looks_switchbackdropto",
+        "looks_nextbackdrop"
+    ],
+    "control": [
+        "control_wait",
+        "---",
+        "control_repeat",
+        "control_forever",
+        "---",
+        "control_if",
+        "control_if_else",
+        "control_wait_until",
+        "control_repeat_until",
+        "---",
+        "control_stop"
+    ],
+    "operators": [
+        "operator_add",
+        "operator_subtract",
+        "operator_multiply",
+        "operator_divide",
+        "---",
+        "operator_random",
+        "---",
+        "operator_gt",
+        "operator_lt",
+        "operator_equals",
+        "---",
+        "operator_and",
+        "operator_or",
+        "operator_not",
+        "---",
+        "operator_mod",
+        "operator_round",
+        "---",
+        "operator_mathop"
+    ],
+    "variables": [
+        "data_variable",
+        "data_setvariableto",
+        "data_changevariableby",
+        "data_listcontents",
+        "data_addtolist",
+        "data_deleteoflist",
+        "data_deletealloflist",
+        "data_insertatlist",
+        "data_replaceitemoflist",
+        "data_itemoflist",
+        "data_itemnumoflist",
+        "data_lengthoflist",
+        "data_listcontainsitem"
+    ]
+}

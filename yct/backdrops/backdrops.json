@@ -1,0 +1,18 @@
+[
+    {
+        "file": "mars.jpg",
+        "name": "Mars",
+        "tags": ["space", "mars"],
+        "source": "https://science.nasa.gov/photojournal/global-color-views-of-mars (PIA00407, Viking Orbiter)",
+        "credit": "NASA/JPL/USGS",
+        "licence": "NASA image, free to use (JPL Image Use Policy: https://www.jpl.nasa.gov/jpl-image-use-policy)"
+    },
+    {
+        "file": "mars-canyon.jpg",
+        "name": "Mars Canyon",
+        "tags": ["space", "mars"],
+        "source": "https://science.nasa.gov/photojournal/global-color-views-of-mars (PIA00407, Viking Orbiter), cropped to Valles Marineris",
+        "credit": "NASA/JPL/USGS",
+        "licence": "NASA image, free to use (JPL Image Use Policy: https://www.jpl.nasa.gov/jpl-image-use-policy)"
+    }
+]

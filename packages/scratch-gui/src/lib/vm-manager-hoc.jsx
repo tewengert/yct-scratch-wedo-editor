@@ -8,6 +8,7 @@ import AudioEngine from 'scratch-audio';
 
 import {setProjectUnchanged} from '../reducers/project-changed';
 import WebBluetoothLinkSocket from './web-bluetooth-link-socket';
+import editStage from './edit-stage';
 import {
     LoadingStates,
     getIsLoadingWithId,
@@ -72,6 +73,7 @@ const vmManagerHOC = function (WrappedComponent) {
                         return extensionManager.loadExtensionURL('wedo2');
                     }
                 })
+                .then(() => editStage(this.props.vm))
                 .then(() => {
                     this.props.onLoadedProject(this.props.loadingState, this.props.canSave);
                     // Wrap in a setTimeout because skin loading in

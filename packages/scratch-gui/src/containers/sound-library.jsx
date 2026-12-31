@@ -12,8 +12,7 @@ import LibraryComponent from '../components/library/library.jsx';
 import soundIcon from '../components/library-item/lib-icon--sound.svg';
 import soundIconRtl from '../components/library-item/lib-icon--sound-rtl.svg';
 
-import soundLibraryContent from '../lib/libraries/sounds.json';
-import soundTags from '../lib/libraries/sound-tags';
+import {sounds as soundLibraryContent, soundTags} from '../lib/libraries/yct-libraries';
 import mergeDynamicAssets from '../lib/merge-dynamic-assets.js';
 
 import {connect} from 'react-redux';

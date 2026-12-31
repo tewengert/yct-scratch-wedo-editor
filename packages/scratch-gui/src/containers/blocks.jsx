@@ -16,14 +16,13 @@ import extensionData from '../lib/libraries/extensions/index.jsx';
 import CustomProcedures from './custom-procedures.jsx';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import {BLOCKS_DEFAULT_SCALE, STAGE_DISPLAY_SIZES} from '../lib/layout-constants';
-
-// Blocks that show or hide a variable's or list's value on the stage, which this editor hides.
-const MONITOR_BLOCKS = ['data_showvariable', 'data_hidevariable', 'data_showlist', 'data_hidelist'];
+import yctBlocks from '../../../../yct/blocks.json';
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
 import defineDynamicBlock from '../lib/define-dynamic-block';
 import splitWedo2Category, {
     WEDO2_COLORS,
+    WEDO2_OUTPUT_ID,
     WEDO2_SENSORS_ID,
     colorWedo2Blocks
 } from '../lib/split-wedo2-category';
@@ -134,7 +133,8 @@ class Blocks extends React.Component {
         this.workspace.registerToolboxCategoryCallback(
             'VARIABLE',
             workspace => this.ScratchBlocks.ScratchVariables.getVariablesCategory(workspace)
-                .filter(element => !MONITOR_BLOCKS.includes(element.getAttribute('type')))
+                .filter(element => !element.hasAttribute('type') ||
+                    yctBlocks.variables.includes(element.getAttribute('type')))
         );
         this.workspace.registerToolboxCategoryCallback(
             'PROCEDURE',
@@ -585,11 +585,13 @@ class Blocks extends React.Component {
         }];
         if (categoryInfo.id === 'wedo2') {
             blockStyles.push({id: WEDO2_SENSORS_ID, colors: WEDO2_COLORS.sensors});
+            // The light sits among Sound and Looks blocks in Output, so it takes their colours in every mode.
+            blockStyles.push({id: WEDO2_OUTPUT_ID, colors: getColorsForMode(this.props.colorMode).looks, keep: true});
         }
         const theme = this.ScratchBlocks.getMainWorkspace().getTheme();
-        blockStyles.forEach(({id, colors}) => {
+        blockStyles.forEach(({id, colors, keep}) => {
             const {colourPrimary, colourSecondary, colourTertiary, colourQuaternary} =
-                this.props.colorMode === DEFAULT_MODE ? colors : getExtensionColors(this.props.colorMode);
+                this.props.colorMode === DEFAULT_MODE || keep ? colors : getExtensionColors(this.props.colorMode);
             theme.setBlockStyle(id, {colourPrimary, colourSecondary, colourTertiary, colourQuaternary});
             theme.setBlockStyle(`${id}_selected`, {
                 colourPrimary: colourQuaternary,

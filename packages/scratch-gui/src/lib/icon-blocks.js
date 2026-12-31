@@ -1,39 +1,25 @@
 import {getColorsForMode} from './settings/color-mode';
+import icons from './yct-icons';
 
 /**
  * Picture versions of the core blocks young WeDo 2.0 coders use most, so they can be read without words.
  * Only the drawing changes: inputs keep their names, so projects and the VM are unaffected.
  */
 
-const iconURI = (body, colour, width = 24) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 24" fill="none" stroke="${colour}" color="${colour}" ` +
-    `stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
-)}`;
-
-// The same stopwatch as the WeDo 2.0 blocks' "for N seconds" timer.
-const STOPWATCH = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>';
-const LOOP = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke-width="2.4"/>' +
-    '<path d="M19.8 3.5v4.2h-4.2" stroke-width="2.4"/>';
-const INFINITY = '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1.3-6-4z"/>';
-// One path splitting in two, then a question mark: the program picks a way to go. It is 34 wide, not 24.
-const FORK_WIDTH = 34;
-const FORK = '<path d="M2 12h5c4.5 0 5-7 10.5-7M7 12c4.5 0 5 7 10.5 7" stroke-width="2.4"/>' +
-    '<path d="M14.8 2.3L17.5 5l-2.7 2.7M14.8 16.3l2.7 2.7l-2.7 2.7" stroke-width="2.4"/>' +
-    '<path d="M22.5 8.5a4 4 0 1 1 5.6 3.6c-1.2.5-1.6 1.3-1.6 2.5v.8" stroke-width="2.4"/>' +
-    '<circle cx="26.5" cy="19.5" r="1.5" fill="currentColor" stroke="none"/>';
-// The red stop sign from the menu bar's stop button.
-const STOP_SIGN_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><polygon fill="#EC5959" stroke="#B84848" ' +
-    'stroke-linejoin="round" points="4.3,0.5 9.7,0.5 13.5,4.3 13.5,9.7 9.7,13.5 4.3,13.5 0.5,9.7 0.5,4.3"/></svg>'
-)}`;
-// A head in profile, speaking: sound waves spread out from its mouth.
-const SPEAKING_HEAD = '<path d="M4.5 21v-3.4C3 16.3 2 14.5 2 12.2A6 6 0 0 1 8 6c2.9 0 4.6 2 4.9 4.4' +
-    'l1.2 2.3l-1.2.4v1.8a1.5 1.5 0 0 1-1.5 1.5H9.8V21"/>' +
-    '<path d="M16.7 10.8A3.5 3.5 0 0 1 16.7 15.2M19 8.8A6.5 6.5 0 0 1 19 17.2M21.3 6.9A9.5 9.5 0 0 1 21.3 19.1"/>';
-// An ear, with sound waves closing in on it.
-const LISTENING_EAR = '<path d="M12 9a5 5 0 0 1 10 0c0 4.5-4.5 4.8-4.5 7.8a2.7 2.7 0 0 1-5.4 0"/>' +
-    '<path d="M19 9a2 2 0 0 0-4 0v.8a1.6 1.6 0 1 1 0 3.2"/>' +
-    '<path d="M9.3 8.4A4.5 4.5 0 0 0 9.3 13.6M6.5 6.4A8 8 0 0 0 6.5 15.6M3.6 4.4A11.5 11.5 0 0 0 3.6 17.6"/>';
+/**
+ * Turn a picture from yct/icons into a data URI.
+ * @param {string} name - the picture's file name, without ".svg".
+ * @param {string} colour - the colour for line art. Other pictures keep their own colours.
+ * @returns {string} the picture as a data URI.
+ */
+const iconURI = (name, colour) => {
+    const icon = icons[name];
+    if (!icon) throw new Error(`[icon-blocks] There is no picture yct/icons/${name}.svg`);
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon.svg ??
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.width} 24" fill="none" stroke="${colour}" ` +
+        `color="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.body}</svg>`
+    )}`;
+};
 
 /**
  * Replace the word labels of a few core blocks with icons.
@@ -47,11 +33,11 @@ const defineIconBlocks = function (ScratchBlocks) {
     const mediaWorkspace = block => block.workspace.options.parentWorkspace ?? block.workspace;
     const textColour = block => getColorsForMode(mediaWorkspace(block).getTheme().name).text;
     const image = (src, alt, size = 28) => ({type: 'field_image', src, width: size, height: size, alt});
-    const loopImage = (block, alt) => image(iconURI(LOOP, textColour(block)), alt);
+    const loopImage = (block, alt) => image(iconURI('loop', textColour(block)), alt);
     const forkImage = block => ({
-        ...image(iconURI(FORK, textColour(block), FORK_WIDTH),
+        ...image(iconURI('if', textColour(block)),
             translate('CONTROL_IF', 'if %1 then').replace(' %1', '')),
-        width: 28 * FORK_WIDTH / 24
+        width: 28 * icons.if.width / 24
     });
     const until = {type: 'field_label', text: translate('YCT_CONTROL_UNTIL', 'until')};
 
@@ -72,7 +58,7 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'event_whenbroadcastreceived',
             message0: '%1 %2',
             args0: [
-                image(iconURI(LISTENING_EAR, textColour(this)),
+                image(iconURI('listening-ear', textColour(this)),
                     translate('EVENT_WHENBROADCASTRECEIVED', 'when I receive %1').replace(' %1', '')),
                 {
                     type: 'field_variable',
@@ -91,7 +77,7 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'event_broadcast',
             message0: '%1 %2',
             args0: [
-                image(iconURI(SPEAKING_HEAD, textColour(this)),
+                image(iconURI('speaking-head', textColour(this)),
                     translate('EVENT_BROADCAST', 'broadcast %1').replace(' %1', '')),
                 {type: 'input_value', name: 'BROADCAST_INPUT'}
             ],
@@ -103,10 +89,10 @@ const defineIconBlocks = function (ScratchBlocks) {
         this.jsonInit({
             message0: '%1 %2 %3',
             args0: [
-                image(iconURI(SPEAKING_HEAD, textColour(this)),
+                image(iconURI('speaking-head', textColour(this)),
                     translate('EVENT_BROADCASTANDWAIT', 'broadcast %1 and wait').replace(' %1', '')),
                 {type: 'input_value', name: 'BROADCAST_INPUT'},
-                image(iconURI(STOPWATCH, textColour(this)), '*')
+                image(iconURI('stopwatch', textColour(this)), '*')
             ],
             extensions: ['colours_event', 'shape_statement']
         });
@@ -117,7 +103,7 @@ const defineIconBlocks = function (ScratchBlocks) {
             id: 'control_wait',
             message0: '%1 %2',
             args0: [
-                image(iconURI(STOPWATCH, textColour(this)), translate('CONTROL_WAIT', 'wait %1 seconds')),
+                image(iconURI('stopwatch', textColour(this)), translate('CONTROL_WAIT', 'wait %1 seconds')),
                 {type: 'input_value', name: 'DURATION'}
             ],
             extensions: ['colours_control', 'shape_statement']
@@ -145,7 +131,7 @@ const defineIconBlocks = function (ScratchBlocks) {
             message1: '%1', // Statement
             args0: [
                 loopImage(this, translate('CONTROL_FOREVER', 'forever')),
-                image(iconURI(INFINITY, textColour(this)), translate('CONTROL_FOREVER', 'forever'))
+                image(iconURI('forever', textColour(this)), translate('CONTROL_FOREVER', 'forever'))
             ],
             args1: [{type: 'input_statement', name: 'SUBSTACK'}],
             extensions: ['colours_control', 'shape_end']
@@ -172,7 +158,7 @@ const defineIconBlocks = function (ScratchBlocks) {
         this.jsonInit({
             message0: '%1 %2 %3',
             args0: [
-                image(iconURI(STOPWATCH, textColour(this)),
+                image(iconURI('stopwatch', textColour(this)),
                     translate('CONTROL_WAITUNTIL', 'wait until %1').replace(' %1', '')),
                 until,
                 {type: 'input_value', name: 'CONDITION', check: 'Boolean'}
@@ -218,7 +204,7 @@ const defineIconBlocks = function (ScratchBlocks) {
         initStop.call(this);
         const label = this.inputList[0].fieldRow[0];
         this.inputList[0].removeField(label.name, true);
-        this.inputList[0].insertFieldAt(0, new ScratchBlocks.FieldImage(STOP_SIGN_URI, 26, 26,
+        this.inputList[0].insertFieldAt(0, new ScratchBlocks.FieldImage(iconURI('stop-sign'), 26, 26,
             translate('CONTROL_STOP', 'stop')));
     };
 };

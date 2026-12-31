@@ -9,16 +9,14 @@ import AssetPanel from '../components/asset-panel/asset-panel.jsx';
 import soundIcon from '../components/asset-panel/icon--sound.svg';
 import soundIconRtl from '../components/asset-panel/icon--sound-rtl.svg';
 import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-lib.svg';
-import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';
 import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
 import searchIcon from '../components/action-menu/icon--search.svg';
 
-import RecordModal from './record-modal.jsx';
 import SoundEditor from './sound-editor.jsx';
 import SoundLibrary from './sound-library.jsx';
 
-import soundLibraryContent from '../lib/libraries/sounds.json';
+import {sounds as soundLibraryContent} from '../lib/libraries/yct-libraries';
 import {handleFileUpload, soundUpload} from '../lib/file-uploader.js';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
@@ -28,8 +26,7 @@ import {connect} from 'react-redux';
 
 import {
     closeSoundLibrary,
-    openSoundLibrary,
-    openSoundRecorder
+    openSoundLibrary
 } from '../reducers/modals';
 
 import {
@@ -207,8 +204,7 @@ class SoundTab extends React.Component {
             intl,
             isRtl,
             vm,
-            onNewSoundFromLibraryClick,
-            onNewSoundFromRecordingClick
+            onNewSoundFromLibraryClick
         } = this.props;
 
         if (!vm.editingTarget) {
@@ -236,11 +232,6 @@ class SoundTab extends React.Component {
                 defaultMessage: 'Surprise',
                 description: 'Button to get a random sound in the editor tab',
                 id: 'gui.soundTab.surpriseSound'
-            },
-            recordSound: {
-                defaultMessage: 'Record',
-                description: 'Button to record a sound in the editor tab',
-                id: 'gui.soundTab.recordSound'
             },
             addSound: {
                 defaultMessage: 'Choose a Sound',
@@ -270,10 +261,6 @@ class SoundTab extends React.Component {
                     img: surpriseIcon,
                     onClick: this.handleSurpriseSound
                 }, {
-                    title: intl.formatMessage(messages.recordSound),
-                    img: addSoundFromRecordingIcon,
-                    onClick: onNewSoundFromRecordingClick
-                }, {
                     title: intl.formatMessage(messages.addSound),
                     img: searchIcon,
                     onClick: this.handleNewSoundFromLibraryClick
@@ -290,11 +277,6 @@ class SoundTab extends React.Component {
             >
                 {sprite.sounds && sprite.sounds[this.state.selectedSoundIndex] ? (
                     <SoundEditor soundIndex={this.state.selectedSoundIndex} />
-                ) : null}
-                {this.props.soundRecorderVisible ? (
-                    <RecordModal
-                        onNewSound={this.handleNewSound}
-                    />
                 ) : null}
                 {this.props.soundLibraryVisible ? (
                     <SoundLibrary
@@ -318,11 +300,9 @@ SoundTab.propTypes = {
     onActivateCostumesTab: PropTypes.func.isRequired,
     onCloseImporting: PropTypes.func.isRequired,
     onNewSoundFromLibraryClick: PropTypes.func.isRequired,
-    onNewSoundFromRecordingClick: PropTypes.func.isRequired,
     onRequestCloseSoundLibrary: PropTypes.func.isRequired,
     onShowImporting: PropTypes.func.isRequired,
     soundLibraryVisible: PropTypes.bool,
-    soundRecorderVisible: PropTypes.bool,
     sprites: PropTypes.shape({
         id: PropTypes.shape({
             sounds: PropTypes.arrayOf(PropTypes.shape({
@@ -345,7 +325,6 @@ const mapStateToProps = state => ({
     sprites: state.scratchGui.targets.sprites,
     stage: state.scratchGui.targets.stage,
     soundLibraryVisible: state.scratchGui.modals.soundLibrary,
-    soundRecorderVisible: state.scratchGui.modals.soundRecorder,
     dynamicSounds: state.scratchGui.dynamicAssets.sounds
 });
 
@@ -354,9 +333,6 @@ const mapDispatchToProps = dispatch => ({
     onNewSoundFromLibraryClick: e => {
         e.preventDefault();
         dispatch(openSoundLibrary());
-    },
-    onNewSoundFromRecordingClick: () => {
-        dispatch(openSoundRecorder());
     },
     onRequestCloseSoundLibrary: () => {
         dispatch(closeSoundLibrary());

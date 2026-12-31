@@ -7,6 +7,7 @@ import CloudProvider from './cloud-provider';
 
 import saveProjectToServer from '../lib/save-project-to-server';
 import {buildLibraryAssetUrl} from './legacy-library-asset-url';
+import {yctBackdropIds} from './libraries/yct-libraries';
 
 export class LegacyStorage implements GUIStorage {
     private projectHost?: string;
@@ -115,6 +116,15 @@ export class LegacyStorage implements GUIStorage {
             this.getProjectGetConfig.bind(this),
             this.getProjectCreateConfig.bind(this),
             this.getProjectUpdateConfig.bind(this)
+        );
+
+        // The backdrops from yct/backdrops are served with the editor. This store skips every other asset. The URL is
+        // made absolute against the page because assets are fetched from a worker, which resolves relative URLs
+        // against its own script.
+        storage.addWebStore(
+            [storage.AssetType.ImageBitmap],
+            (asset: Asset) => (yctBackdropIds.has(asset.assetId) ?
+                new URL(`static/yct-backdrops/${asset.assetId}.${asset.dataFormat}`, document.baseURI).href : null)
         );
 
         storage.addWebStore(

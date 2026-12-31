@@ -71,6 +71,7 @@ packages/
 ├── task-herder/            Async task scheduler with rate limiting
 └── scratch-media-lib-scripts/  Build scripts for media library assets
 scripts/                    Monorepo-level utility scripts
+yct/                        YouCanTech block pictures, palette lists, sound library tags and backdrops
 ```
 
 ## Packages at a glance

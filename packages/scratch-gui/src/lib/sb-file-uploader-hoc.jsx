@@ -20,6 +20,7 @@ import {
     closeLoadingProject
 } from '../reducers/modals';
 import {getProjectTitleFromFilename} from './sb-file-uploader-utils';
+import editStage from './edit-stage';
 
 const messages = defineMessages({
     loadError: {
@@ -138,6 +139,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 const filename = this.fileToUpload && this.fileToUpload.name;
                 let loadingSuccess = false;
                 this.props.vm.loadProject(this.fileReader.result)
+                    .then(() => editStage(this.props.vm))
                     .then(() => {
                         if (filename) {
                             const uploadedProjectTitle = getProjectTitleFromFilename(filename);

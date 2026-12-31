@@ -5,6 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export NODE_ENV=production
 
+# Write the block pictures and backdrops from yct/ into the files the editor and the VM use.
+node scripts/yct-generate.js
+
 # Write the micro:bit files the editor's build imports. npm normally does this on install, but skips it where
 # install scripts are not allowed, as on Vercel.
 npm run prepare --workspace packages/scratch-gui

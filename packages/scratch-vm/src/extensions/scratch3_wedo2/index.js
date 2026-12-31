@@ -379,6 +379,8 @@ class WeDo2 {
          */
         this._runtime = runtime;
         this._runtime.on('PROJECT_STOP_ALL', this.stopAll.bind(this));
+        // The runtime emits this when the last script finishes, as well as after the stop button.
+        this._runtime.on('PROJECT_RUN_STOP', this.turnOffLight.bind(this));
 
         /**
          * The id of the extension this peripheral belongs to.
@@ -486,9 +488,10 @@ class WeDo2 {
     /**
      * Set the WeDo 2.0 peripheral's LED to a specific color.
      * @param {int} inputRGB - a 24-bit RGB color in 0xRRGGBB format.
+     * @param {boolean} [useLimiter] - false to send even when the rate limiter would drop the command.
      * @returns {Promise} - a promise of the completion of the set led send operation.
      */
-    setLED (inputRGB) {
+    setLED (inputRGB, useLimiter = true) {
         const rgb = [
             (inputRGB >> 16) & 0x000000FF,
             (inputRGB >> 8) & 0x000000FF,
@@ -501,7 +504,15 @@ class WeDo2 {
             rgb
         );
 
-        return this.send(BLECharacteristic.OUTPUT_COMMAND, cmd);
+        return this.send(BLECharacteristic.OUTPUT_COMMAND, cmd, useLimiter);
+    }
+
+    /**
+     * Turn the LED off, bypassing the rate limiter like the stop button's motor commands.
+     */
+    turnOffLight () {
+        if (!this.isConnected()) return;
+        this.setLED(0x000000, false);
     }
 
     /**
@@ -572,12 +583,13 @@ class WeDo2 {
     }
 
     /**
-     * Stop the tone playing and motors on the WeDo 2.0 peripheral.
+     * Stop the tone playing and motors on the WeDo 2.0 peripheral, and turn its light off.
      */
     stopAll () {
         if (!this.isConnected()) return;
         this.stopTone();
         this.stopAllMotors();
+        this.turnOffLight();
     }
 
     /**

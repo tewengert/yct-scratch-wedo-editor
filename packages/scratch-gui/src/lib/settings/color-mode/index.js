@@ -18,7 +18,10 @@ const DEFAULT_MODE = 'default';
 const HIGH_CONTRAST_MODE = 'high-contrast';
 const DARK_MODE = 'dark';
 
-const mergeWithDefaults = colors => defaultsDeep({}, colors, defaultColors);
+// The Output category holds Sound and Looks blocks, so Sound blocks take the Looks colours.
+const withOutputColors = colors => ({...colors, sounds: colors.looks});
+
+const mergeWithDefaults = colors => withOutputColors(defaultsDeep({}, colors, defaultColors));
 
 const messages = defineMessages({
     [DEFAULT_MODE]: {
@@ -41,7 +44,7 @@ const messages = defineMessages({
 const colorModeMap = {
     [DEFAULT_MODE]: {
         blocksMediaFolder: 'blocks-media/default',
-        colors: defaultColors,
+        colors: withOutputColors(defaultColors),
         extensions: {},
         label: messages[DEFAULT_MODE],
         icon: defaultIcon

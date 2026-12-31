@@ -36,6 +36,10 @@ describe('VMManagerHOC', () => {
         vm.setLocale = jest.fn();
         vm.start = jest.fn();
         jest.spyOn(vm, 'renderer', 'get').mockReturnValue({draw: jest.fn()});
+        // Tests that load a project mock vm.loadProject, which leaves the VM without targets, so give it a stage
+        // to edit.
+        jest.spyOn(vm.runtime, 'getTargetForStage').mockReturnValue({id: 'stage'});
+        jest.spyOn(vm, 'setEditingTarget').mockImplementation(() => {});
     });
     test('when it mounts in player mode, the vm is initialized but not started', () => {
         const Component = () => (<div />);
@@ -236,6 +240,7 @@ describe('VMManagerHOC', () => {
         expect(vm.extensionManager.isExtensionLoaded).toHaveBeenCalledWith('wedo2');
         expect(vm.extensionManager.loadExtensionURL).toHaveBeenCalledWith('wedo2');
         expect(mockedOnLoadedProject).toHaveBeenCalled();
+        expect(vm.setEditingTarget).toHaveBeenCalledWith('stage');
     });
     test('after a project loads, it does not reload an already loaded WeDo 2.0 extension', async () => {
         vm.loadProject = jest.fn(() => Promise.resolve());

@@ -283,11 +283,8 @@ const StageHeaderComponent = function (props) {
             );
         header = (
             <Box className={styles.stageHeaderWrapper}>
+                {/* The green flag and stop are in the menu bar, so the header above the stage leaves them out. */}
                 <Box className={styles.stageMenuWrapper}>
-                    <Controls
-                        isFullScreen={isFullScreen}
-                        vm={vm}
-                    />
                     <div className={styles.stageSizeRow}>
                         <FeatureCalloutPopover
                             isOpen={isThumbnailTooltipOpen}

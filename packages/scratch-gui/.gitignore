@@ -24,6 +24,8 @@ npm-*
 
 # Downloaded during "npm install"
 /static/microbit
+# Copied from yct/backdrops by scripts/yct-generate.js
+/static/yct-backdrops
 
 # for act
 .secrets

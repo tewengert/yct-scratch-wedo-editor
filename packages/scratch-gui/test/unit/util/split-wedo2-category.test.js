@@ -1,4 +1,4 @@
-import splitWedo2Category, {WEDO2_COLORS, colorWedo2Blocks} from '../../../src/lib/split-wedo2-category';
+import splitWedo2Category, {WEDO2_COLORS, WEDO2_OUTPUT_ID, colorWedo2Blocks} from '../../../src/lib/split-wedo2-category';
 
 const names = {motor: 'Motor', sensors: 'Sensors'};
 
@@ -21,21 +21,21 @@ describe('splitWedo2Category', () => {
         expect(splitWedo2Category(categories, names)).toBe(categories);
     });
 
-    test('replaces the WeDo 2.0 category with Motor and Sensors in place', () => {
+    test('replaces the WeDo 2.0 category with Motor, Sensors and the light block for Output, in place', () => {
         const result = splitWedo2Category([
             {id: 'pen', xml: '<category name="Pen"></category>'},
             {id: 'wedo2', xml: wedo2XML},
             {id: 'music', xml: '<category name="Music"></category>'}
         ], names);
 
-        expect(result.map(category => category.id)).toEqual(['pen', 'wedo2', 'wedo2Sensors', 'music']);
+        expect(result.map(category => category.id)).toEqual(['pen', 'wedo2', 'wedo2Sensors', WEDO2_OUTPUT_ID, 'music']);
 
         const motor = parse(result[1].xml);
         expect(motor.getAttribute('name')).toBe('Motor');
         expect(motor.getAttribute('toolboxitemid')).toBe('wedo2');
         expect(motor.getAttribute('showStatusButton')).toBe('true');
         expect(motor.hasAttribute('iconURI')).toBe(false);
-        expect(blockTypes(motor)).toEqual(['wedo2_motorOnFor', 'wedo2_setLightHue']);
+        expect(blockTypes(motor)).toEqual(['wedo2_motorOnFor']);
         expect(motor.querySelector('field[name="NUM"]').textContent).toBe('1');
 
         const sensors = parse(result[2].xml);
@@ -48,9 +48,13 @@ describe('splitWedo2Category', () => {
         expect(motor.getAttribute('colour')).toBe(WEDO2_COLORS.motor.colourPrimary);
         expect(motor.getAttribute('secondaryColour')).toBe(WEDO2_COLORS.motor.colourTertiary);
         expect(blockTypes(sensors)).toEqual(['wedo2_whenDistance', 'wedo2_getDistance', 'wedo2_isTilted']);
+
+        // makeToolboxXML puts these blocks in the Output category.
+        expect(blockTypes(parse(result[3].xml))).toEqual(['wedo2_setLightHue']);
     });
 
-    test('colours Motor blocks green and Sensors blocks and their menus orange', () => {
+    test('colours Motor blocks green, Sensors blocks and their menus orange, and gives the light block the ' +
+        'Output style', () => {
         const categoryInfo = {
             id: 'wedo2',
             color1: '#0FBD8C',
@@ -59,6 +63,7 @@ describe('splitWedo2Category', () => {
             blocks: [
                 {info: {opcode: 'motorOn'}, json: {type: 'wedo2_motorOn', style: 'wedo2'}},
                 {info: {opcode: 'getDistance'}, json: {type: 'wedo2_getDistance', style: 'wedo2'}},
+                {info: {opcode: 'setLightHue'}, json: {type: 'wedo2_setLightHue', style: 'wedo2'}},
                 {info: {}, json: null}
             ],
             menus: [
@@ -74,7 +79,8 @@ describe('splitWedo2Category', () => {
             WEDO2_COLORS.motor.colourSecondary,
             WEDO2_COLORS.motor.colourTertiary
         ]);
-        expect(colored.blocks.map(block => block.json && block.json.style)).toEqual(['wedo2', 'wedo2Sensors', null]);
+        expect(colored.blocks.map(block => block.json && block.json.style))
+            .toEqual(['wedo2', 'wedo2Sensors', WEDO2_OUTPUT_ID, null]);
         expect(colored.menus.map(menu => menu.json.style)).toEqual(['wedo2', 'wedo2Sensors']);
         expect(categoryInfo.blocks[1].json.style).toBe('wedo2');
     });

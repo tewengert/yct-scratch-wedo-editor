@@ -1,13 +1,9 @@
+import yctBlocks from '../../../../yct/blocks.json';
+import log from './log';
+
 const WEDO2_ID = 'wedo2';
 const SENSORS_ID = 'wedo2Sensors';
-
-const SENSOR_OPCODES = [
-    'wedo2_whenDistance',
-    'wedo2_whenTilted',
-    'wedo2_getDistance',
-    'wedo2_isTilted',
-    'wedo2_getTiltAngle'
-];
+const OUTPUT_ID = 'wedo2Output';
 
 // Menus used only by sensor blocks, so their dropdowns match the sensor blocks' colour.
 const SENSOR_MENUS = [
@@ -34,15 +30,16 @@ const WEDO2_COLORS = {
 };
 
 /**
- * Give the WeDo 2.0 blocks the Motor colour, and the sensor blocks and their menus a separate `wedo2Sensors` block
- * style, which the caller fills with the Sensors colour.
+ * Give the WeDo 2.0 blocks the Motor colour, the sensor blocks and their menus a separate `wedo2Sensors` block
+ * style, and the blocks yct/blocks.json puts in Output (the light) a `wedo2Output` block style. The caller fills
+ * those styles with the Sensors and Output colours.
  * @param {object} categoryInfo - the WeDo 2.0 category info from the VM's EXTENSION_ADDED event.
  * @returns {object} a copy of the category info with the new colours and styles.
  */
 const colorWedo2Blocks = categoryInfo => {
-    const styleSensors = (entries, types) => entries.map(entry => (
+    const style = (entries, types, styleId) => entries.map(entry => (
         entry.json && types.includes(entry.json.type) ?
-            {...entry, json: {...entry.json, style: SENSORS_ID}} :
+            {...entry, json: {...entry.json, style: styleId}} :
             entry
     ));
     return {
@@ -50,8 +47,8 @@ const colorWedo2Blocks = categoryInfo => {
         color1: WEDO2_COLORS.motor.colourPrimary,
         color2: WEDO2_COLORS.motor.colourSecondary,
         color3: WEDO2_COLORS.motor.colourTertiary,
-        blocks: styleSensors(categoryInfo.blocks, SENSOR_OPCODES),
-        menus: styleSensors(categoryInfo.menus, SENSOR_MENUS)
+        blocks: style(style(categoryInfo.blocks, yctBlocks.sensors, SENSORS_ID), yctBlocks.output, OUTPUT_ID),
+        menus: style(categoryInfo.menus, SENSOR_MENUS, SENSORS_ID)
     };
 };
 
@@ -62,7 +59,46 @@ const setCategoryColors = (category, colors) => {
 };
 
 /**
- * Split the WeDo 2.0 extension category into a "Motor" category and a "Sensors" category.
+ * Keep only the blocks yct/blocks.json lists for a category, in its order, with a gap for each "---".
+ * @param {Element} category - a copy of the WeDo 2.0 category element, changed in place.
+ * @param {string} categoryId - "motor" or "sensors", the category's key in yct/blocks.json.
+ */
+const fillCategory = (category, categoryId) => {
+    const blocks = new Map();
+    for (const child of Array.from(category.children)) {
+        if (child.tagName === 'block') blocks.set(child.getAttribute('type'), child);
+        if (child.tagName === 'block' || child.tagName === 'sep') category.removeChild(child);
+    }
+    for (const name of yctBlocks[categoryId]) {
+        if (name === '---') {
+            const gap = category.ownerDocument.createElement('sep');
+            gap.setAttribute('gap', '36');
+            category.appendChild(gap);
+        } else if (blocks.has(name)) {
+            category.appendChild(blocks.get(name));
+        } else {
+            log.warn(`[splitWedo2Category] yct/blocks.json lists "${name}" under "${categoryId}", ` +
+                'but the WeDo 2.0 extension has no such block in its palette');
+        }
+    }
+};
+
+/**
+ * Keep only the WeDo 2.0 blocks yct/blocks.json lists under "output", for makeToolboxXML to place among the
+ * Output category's other blocks.
+ * @param {Element} category - a copy of the WeDo 2.0 category element, changed in place.
+ */
+const keepOutputBlocks = category => {
+    for (const child of Array.from(category.children)) {
+        if (!(child.tagName === 'block' && yctBlocks.output.includes(child.getAttribute('type')))) {
+            category.removeChild(child);
+        }
+    }
+};
+
+/**
+ * Split the WeDo 2.0 extension category into a "Motor" category, a "Sensors" category, and the blocks that belong
+ * in the Output category (`wedo2Output`, which makeToolboxXML takes apart).
  * The blocks keep their `wedo2_` opcodes, so projects and the VM are unaffected. The Motor category keeps the
  * `wedo2` id, which the connection status button and connection modal are keyed on. Both categories show coloured
  * circles in the category menu, not the extension's icon.
@@ -70,7 +106,7 @@ const setCategoryColors = (category, colors) => {
  * @param {object} names - translated category names.
  * @param {string} names.motor - name for the motor category.
  * @param {string} names.sensors - name for the sensors category.
- * @returns {Array.<object>} the categories, with the WeDo 2.0 category replaced by the two new ones.
+ * @returns {Array.<object>} the categories, with the WeDo 2.0 category replaced by the three new ones.
  */
 const splitWedo2Category = (categoriesXML, names) => {
     const index = categoriesXML.findIndex(category => category.id === WEDO2_ID);
@@ -84,13 +120,12 @@ const splitWedo2Category = (categoriesXML, names) => {
     // Without a menu icon, the category menu shows a circle in the category colour, like the built-in categories.
     motor.removeAttribute('iconURI');
     const sensors = motor.cloneNode(true);
+    const output = motor.cloneNode(true);
 
-    for (const block of Array.from(motor.children)) {
-        if (SENSOR_OPCODES.includes(block.getAttribute('type'))) motor.removeChild(block);
-    }
-    for (const block of Array.from(sensors.children)) {
-        if (!SENSOR_OPCODES.includes(block.getAttribute('type'))) sensors.removeChild(block);
-    }
+    fillCategory(motor, 'motor');
+    fillCategory(sensors, 'sensors');
+    keepOutputBlocks(output);
+    output.setAttribute('toolboxitemid', OUTPUT_ID);
 
     motor.setAttribute('name', names.motor);
     sensors.setAttribute('name', names.sensors);
@@ -102,7 +137,8 @@ const splitWedo2Category = (categoriesXML, names) => {
     const result = categoriesXML.slice();
     result.splice(index, 1,
         {id: WEDO2_ID, xml: serializer.serializeToString(motor)},
-        {id: SENSORS_ID, xml: serializer.serializeToString(sensors)}
+        {id: SENSORS_ID, xml: serializer.serializeToString(sensors)},
+        {id: OUTPUT_ID, xml: serializer.serializeToString(output)}
     );
     return result;
 };
@@ -110,6 +146,7 @@ const splitWedo2Category = (categoriesXML, names) => {
 export {
     WEDO2_ID as WEDO2_MOTOR_ID,
     SENSORS_ID as WEDO2_SENSORS_ID,
+    OUTPUT_ID as WEDO2_OUTPUT_ID,
     WEDO2_COLORS,
     colorWedo2Blocks,
     splitWedo2Category as default

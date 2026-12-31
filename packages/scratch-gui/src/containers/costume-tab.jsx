@@ -36,7 +36,7 @@ import surpriseIcon from '../components/action-menu/icon--surprise.svg';
 import searchIcon from '../components/action-menu/icon--search.svg';
 
 import costumeLibraryContent from '../lib/libraries/costumes.json';
-import backdropLibraryContent from '../lib/libraries/backdrops.json';
+import {backdrops as backdropLibraryContent} from '../lib/libraries/yct-libraries';
 import {ModalFocusContext} from '../contexts/modal-focus-context.jsx';
 import {costumeShape} from '../lib/assets-prop-types.js';
 import mergeDynamicAssets from '../lib/merge-dynamic-assets.js';

@@ -8,7 +8,7 @@ import {costumeShape} from '../lib/assets-prop-types.js';
 import VM from '@scratch/scratch-vm';
 import mergeDynamicAssets from '../lib/merge-dynamic-assets.js';
 
-import backdropLibraryContent from '../lib/libraries/backdrops.json';
+import {backdrops as backdropLibraryContent} from '../lib/libraries/yct-libraries';
 import backdropTags from '../lib/libraries/backdrop-tags';
 import LibraryComponent from '../components/library/library.jsx';
 import {GUIStoragePropType} from '../gui-config';
