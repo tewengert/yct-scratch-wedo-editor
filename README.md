@@ -6,8 +6,8 @@ This is a modified Scratch editor for the **LEGO WeDo 2.0** robot, made by
 ## Features
 
 - **Motor and Sensors categories:** the WeDo 2.0 motor and sensor blocks are in two simple groups.
-- **Output category:** the robot's light, sounds and backdrops are together in one category. The light turns off
-  when the program stops.
+- **Output category:** the robot's light, sounds and backdrops are together in one category. The light goes back to
+  the blue it shows on connect when the program stops, so you can still see the robot is connected.
 - **Pictures and Sounds:** kids pick backdrops (including Mars) and sounds in the Pictures and Sounds tabs, then use
   them with the Output blocks. A small stage shows the backdrop.
 - **Picture blocks:** most blocks show icons instead of words.
@@ -33,7 +33,7 @@ the blocks and talks to the robot).
 | Block pictures; which blocks and categories are shown | `yct/icons/`, `yct/blocks.json` (see [yct/README.md](yct/README.md)) |
 | Building the palette from `yct/blocks.json` | `scratch-gui/src/lib/make-toolbox-xml.js` |
 | Which picture each flag, broadcast, wait, repeat, if and stop block shows | `scratch-gui/src/lib/icon-blocks.js` |
-| WeDo 2.0 blocks (and turning the light off when the program stops), and which picture each shows | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
+| WeDo 2.0 blocks (and setting the light back to blue when the program stops), and which picture each shows | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
 | Bluetooth discovery and connection timeout | `scratch-vm/src/io/ble.js` |
 | Menu bar (logo, green flag, Connect Robot) | `scratch-gui/src/components/menu-bar/menu-bar.jsx` |
 | Editor layout (Code, Pictures and Sounds tabs, small stage, no sprite pane) | `scratch-gui/src/components/gui/gui.jsx` |

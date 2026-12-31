@@ -37,7 +37,7 @@ test('motor blocks drive both ports, including blocks saved with motor A or B', 
     t.end();
 });
 
-test('the light turns off when the stop button is pressed and when the program ends', t => {
+test('the light goes back to the connect blue when the stop button is pressed and when the program ends', t => {
     global.window = global;
     const runtime = new Runtime();
     const wedo2 = new WeDo2(runtime);
@@ -49,13 +49,12 @@ test('the light turns off when the stop button is pressed and when the program e
         return Promise.resolve();
     };
     // An LED write command ends with the red, green and blue values.
-    const lightOff = {message: peripheral.generateOutputCommand(6, 4, [0, 0, 0]), useLimiter: false};
-    lightOff.message = Array.from(lightOff.message);
+    const blue = {message: Array.from(peripheral.generateOutputCommand(6, 4, [0, 0, 255])), useLimiter: false};
 
     for (const event of ['PROJECT_STOP_ALL', 'PROJECT_RUN_STOP']) {
         sent.length = 0;
         runtime.emit(event);
-        t.same(sent.filter(({message}) => message[0] === 6), [lightOff], event);
+        t.same(sent.filter(({message}) => message[0] === 6), [blue], event);
     }
 
     peripheral.isConnected = () => false;

@@ -65,6 +65,12 @@ const BLESendInterval = 100;
 const BLESendRateMax = 20;
 
 /**
+ * The light color the robot shows when it connects and when a program is not running.
+ * @type {number}
+ */
+const RestingLightColor = 0x0000FF;
+
+/**
  * Enum for WeDo 2.0 sensor and output types.
  * @readonly
  * @enum {number}
@@ -373,7 +379,7 @@ class WeDo2 {
         this._runtime = runtime;
         this._runtime.on('PROJECT_STOP_ALL', this.stopAll.bind(this));
         // The runtime emits this when the last script finishes, as well as after the stop button.
-        this._runtime.on('PROJECT_RUN_STOP', this.turnOffLight.bind(this));
+        this._runtime.on('PROJECT_RUN_STOP', this.restLight.bind(this));
 
         /**
          * The id of the extension this peripheral belongs to.
@@ -501,11 +507,11 @@ class WeDo2 {
     }
 
     /**
-     * Turn the LED off, bypassing the rate limiter like the stop button's motor commands.
+     * Set the LED to its resting color, bypassing the rate limiter like the stop button's motor commands.
      */
-    turnOffLight () {
+    restLight () {
         if (!this.isConnected()) return;
-        this.setLED(0x000000, false);
+        this.setLED(RestingLightColor, false);
     }
 
     /**
@@ -582,7 +588,7 @@ class WeDo2 {
         if (!this.isConnected()) return;
         this.stopTone();
         this.stopAllMotors();
-        this.turnOffLight();
+        this.restLight();
     }
 
     /**
@@ -734,7 +740,7 @@ class WeDo2 {
      */
     _onConnect () {
         this.setLEDMode();
-        this.setLED(0x0000FF);
+        this.setLED(RestingLightColor);
         this._ble.startNotifications(
             BLEService.DEVICE_SERVICE,
             BLECharacteristic.ATTACHED_IO,
