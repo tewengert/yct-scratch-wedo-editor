@@ -23,7 +23,7 @@ the blocks and talks to the robot).
 | Connection window and its error messages | `scratch-gui/src/containers/connection-modal.jsx`, `scratch-gui/src/components/connection-modal/` |
 | Motor and Sensors categories | `scratch-gui/src/lib/split-wedo2-category.js` |
 | Which block categories are shown | `scratch-gui/src/lib/make-toolbox-xml.js` |
-| Picture versions of the flag, wait, repeat and forever blocks | `scratch-gui/src/lib/icon-blocks.js` |
+| Picture versions of the flag, broadcast, wait, repeat and forever blocks | `scratch-gui/src/lib/icon-blocks.js` |
 | WeDo 2.0 blocks and their icons | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
 | Bluetooth discovery and connection timeout | `scratch-vm/src/io/ble.js` |
 | Menu bar (logo, green flag, Connect Robot) | `scratch-gui/src/components/menu-bar/menu-bar.jsx` |

@@ -19,6 +19,14 @@ const HOURGLASS = '<path d="M5 2.5h14M5 21.5h14" stroke-width="2.4"/>' +
 const LOOP = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" stroke-width="2.4"/>' +
     '<path d="M19.8 3.5v4.2h-4.2" stroke-width="2.4"/>';
 const INFINITY = '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1.3-6-4z"/>';
+// A head in profile, speaking: sound waves spread out from its mouth.
+const SPEAKING_HEAD = '<path d="M4.5 21v-3.4C3 16.3 2 14.5 2 12.2A6 6 0 0 1 8 6c2.9 0 4.6 2 4.9 4.4' +
+    'l1.2 2.3l-1.2.4v1.8a1.5 1.5 0 0 1-1.5 1.5H9.8V21"/>' +
+    '<path d="M16.7 10.8A3.5 3.5 0 0 1 16.7 15.2M19 8.8A6.5 6.5 0 0 1 19 17.2M21.3 6.9A9.5 9.5 0 0 1 21.3 19.1"/>';
+// An ear, with sound waves closing in on it.
+const LISTENING_EAR = '<path d="M12 9a5 5 0 0 1 10 0c0 4.5-4.5 4.8-4.5 7.8a2.7 2.7 0 0 1-5.4 0"/>' +
+    '<path d="M19 9a2 2 0 0 0-4 0v.8a1.6 1.6 0 1 1 0 3.2"/>' +
+    '<path d="M9.3 8.4A4.5 4.5 0 0 0 9.3 13.6M6.5 6.4A8 8 0 0 0 6.5 15.6M3.6 4.4A11.5 11.5 0 0 0 3.6 17.6"/>';
 
 /**
  * Replace the word labels of a few core blocks with icons.
@@ -43,6 +51,51 @@ const defineIconBlocks = function (ScratchBlocks) {
                     translate('EVENT_WHENFLAGCLICKED', 'when %1 clicked').replace('%1', 'flag'), 32)
             ],
             extensions: ['colours_event', 'shape_hat']
+        });
+    };
+
+    ScratchBlocks.Blocks.event_whenbroadcastreceived.init = function () {
+        this.jsonInit({
+            id: 'event_whenbroadcastreceived',
+            message0: '%1 %2',
+            args0: [
+                image(iconURI(LISTENING_EAR, textColour(this)),
+                    translate('EVENT_WHENBROADCASTRECEIVED', 'when I receive %1').replace(' %1', '')),
+                {
+                    type: 'field_variable',
+                    name: 'BROADCAST_OPTION',
+                    variableTypes: [ScratchBlocks.BROADCAST_MESSAGE_VARIABLE_TYPE],
+                    defaultType: ScratchBlocks.BROADCAST_MESSAGE_VARIABLE_TYPE,
+                    variable: ScratchBlocks.Msg.DEFAULT_BROADCAST_MESSAGE_NAME
+                }
+            ],
+            extensions: ['colours_event', 'shape_hat']
+        });
+    };
+
+    ScratchBlocks.Blocks.event_broadcast.init = function () {
+        this.jsonInit({
+            id: 'event_broadcast',
+            message0: '%1 %2',
+            args0: [
+                image(iconURI(SPEAKING_HEAD, textColour(this)),
+                    translate('EVENT_BROADCAST', 'broadcast %1').replace(' %1', '')),
+                {type: 'input_value', name: 'BROADCAST_INPUT'}
+            ],
+            extensions: ['colours_event', 'shape_statement']
+        });
+    };
+
+    ScratchBlocks.Blocks.event_broadcastandwait.init = function () {
+        this.jsonInit({
+            message0: '%1 %2 %3',
+            args0: [
+                image(iconURI(SPEAKING_HEAD, textColour(this)),
+                    translate('EVENT_BROADCASTANDWAIT', 'broadcast %1 and wait').replace(' %1', '')),
+                {type: 'input_value', name: 'BROADCAST_INPUT'},
+                image(iconURI(HOURGLASS, textColour(this)), '*')
+            ],
+            extensions: ['colours_event', 'shape_statement']
         });
     };
 
