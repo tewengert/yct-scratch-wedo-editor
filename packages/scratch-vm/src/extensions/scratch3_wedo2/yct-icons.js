@@ -20,7 +20,7 @@ module.exports = {
     },
     "if": {
         "width": 34,
-        "body": "<path d=\"M2 12h5c4.5 0 5-7 10.5-7M7 12c4.5 0 5 7 10.5 7\" stroke-width=\"2.4\"/><path d=\"M14.8 2.3L17.5 5l-2.7 2.7M14.8 16.3l2.7 2.7l-2.7 2.7\" stroke-width=\"2.4\"/><path d=\"M22.5 8.5a4 4 0 1 1 5.6 3.6c-1.2.5-1.6 1.3-1.6 2.5v.8\" stroke-width=\"2.4\"/><circle cx=\"26.5\" cy=\"19.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>"
+        "body": "<path d=\"M2 12h4c3 0 3.5-7 6.5-7M6 12c3 0 3.5 7 6.5 7\" stroke-width=\"2.4\"/><path d=\"M15.5 1.5L20 5l-4.5 3.5zM15.5 15.5L20 19l-4.5 3.5z\" fill=\"currentColor\" stroke-width=\"1.2\"/><path d=\"M22.5 8.5a4 4 0 1 1 5.6 3.6c-1.2.5-1.6 1.3-1.6 2.5v.8\" stroke-width=\"2.4\"/><circle cx=\"26.5\" cy=\"19.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>"
     },
     "light": {
         "width": 24,
@@ -71,6 +71,6 @@ module.exports = {
     },
     "tilt": {
         "width": 24,
-        "body": "<path d=\"M3 12l18-7\"/><path d=\"M13.6 22a13 13 0 0 0 2.2-9.8\"/><path d=\"M13.9 15.5l1.9-3.3 2.9 2.5\"/>"
+        "body": "<path d=\"M2 13l20-8\"/><path d=\"M15 22.5v-11.5M12 14l3-3 3 3\"/>"
     }
 };
