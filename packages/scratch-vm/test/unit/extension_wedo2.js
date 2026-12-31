@@ -10,3 +10,29 @@ test('reporters have no monitor checkbox, since the editor has no stage to show 
     reporters.forEach(block => t.equal(block.disableMonitor, true, block.opcode));
     t.end();
 });
+
+test('motor blocks have no motor menu, since a kit has one motor', t => {
+    const motorBlocks = new WeDo2(new Runtime()).getInfo().blocks
+        .filter(block => ['motorOnFor', 'motorOn', 'motorOff', 'startMotorPower', 'setMotorDirection']
+            .includes(block.opcode));
+    t.equal(motorBlocks.length, 5);
+    motorBlocks.forEach(block => {
+        t.notOk(block.text.includes('[MOTOR_ID]'), block.opcode);
+        t.notOk('MOTOR_ID' in block.arguments, block.opcode);
+    });
+    t.end();
+});
+
+test('motor blocks drive both ports, including blocks saved with motor A or B', t => {
+    global.window = global;
+    const wedo2 = new WeDo2(new Runtime());
+    const turnedOff = [];
+    wedo2._peripheral.motor = index => ({turnOff: () => turnedOff.push(index)});
+    for (const MOTOR_ID of [undefined, 'motor', 'motor A', 'motor B', 'all motors']) {
+        turnedOff.length = 0;
+        wedo2.motorOff({MOTOR_ID});
+        t.same(turnedOff, [0, 1], `MOTOR_ID ${MOTOR_ID}`);
+    }
+    delete global.window;
+    t.end();
+});

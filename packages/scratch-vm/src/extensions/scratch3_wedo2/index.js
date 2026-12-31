@@ -932,7 +932,7 @@ class Scratch3WeDo2Blocks {
             blocks: [
                 {
                     opcode: 'motorOnFor',
-                    text: '[ON] [MOTOR_ID] [TIMER] [DURATION]',
+                    text: '[ON] [TIMER] [DURATION]',
                     blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
@@ -944,11 +944,6 @@ class Scratch3WeDo2Blocks {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.TIMER
                         },
-                        MOTOR_ID: {
-                            type: ArgumentType.STRING,
-                            menu: 'MOTOR_ID',
-                            defaultValue: WeDo2MotorLabel.DEFAULT
-                        },
                         DURATION: {
                             type: ArgumentType.NUMBER,
                             defaultValue: 1
@@ -957,52 +952,37 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'motorOn',
-                    text: '[ON] [MOTOR_ID]',
+                    text: '[ON]',
                     blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
                         ON: {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.ON
-                        },
-                        MOTOR_ID: {
-                            type: ArgumentType.STRING,
-                            menu: 'MOTOR_ID',
-                            defaultValue: WeDo2MotorLabel.DEFAULT
                         }
                     }
                 },
                 {
                     opcode: 'motorOff',
-                    text: '[OFF] [MOTOR_ID]',
+                    text: '[OFF]',
                     blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
                         OFF: {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.OFF
-                        },
-                        MOTOR_ID: {
-                            type: ArgumentType.STRING,
-                            menu: 'MOTOR_ID',
-                            defaultValue: WeDo2MotorLabel.DEFAULT
                         }
                     }
                 },
                 {
                     opcode: 'startMotorPower',
-                    text: '[POWER_ICON] [MOTOR_ID] [POWER]',
+                    text: '[POWER_ICON] [POWER]',
                     blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
                         POWER_ICON: {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.POWER
-                        },
-                        MOTOR_ID: {
-                            type: ArgumentType.STRING,
-                            menu: 'MOTOR_ID',
-                            defaultValue: WeDo2MotorLabel.DEFAULT
                         },
                         POWER: {
                             type: ArgumentType.NUMBER,
@@ -1012,18 +992,13 @@ class Scratch3WeDo2Blocks {
                 },
                 {
                     opcode: 'setMotorDirection',
-                    text: '[DIRECTION] [MOTOR_ID] [MOTOR_DIRECTION]',
+                    text: '[DIRECTION] [MOTOR_DIRECTION]',
                     blockIconURI: WeDo2Icons.MOTOR,
                     blockType: BlockType.COMMAND,
                     arguments: {
                         DIRECTION: {
                             type: ArgumentType.IMAGE,
                             dataURI: WeDo2Icons.DIRECTION
-                        },
-                        MOTOR_ID: {
-                            type: ArgumentType.STRING,
-                            menu: 'MOTOR_ID',
-                            defaultValue: WeDo2MotorLabel.DEFAULT
                         },
                         MOTOR_DIRECTION: {
                             type: ArgumentType.STRING,
@@ -1144,6 +1119,7 @@ class Scratch3WeDo2Blocks {
                 }
             ],
             menus: {
+                // No block shows this menu. It stays so that projects saved with a motor menu still load.
                 MOTOR_ID: {
                     acceptReporters: true,
                     items: [
@@ -1300,18 +1276,16 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Turn specified motor(s) on for a specified duration.
+     * Turn the motor on for a specified duration.
      * @param {object} args - the block's arguments.
-     * @property {MotorID} MOTOR_ID - the motor(s) to activate.
      * @property {int} DURATION - the amount of time to run the motors.
      * @returns {Promise} - a promise which will resolve at the end of the duration.
      */
     motorOnFor (args) {
-        // TODO: cast args.MOTOR_ID?
         let durationMS = Cast.toNumber(args.DURATION) * 1000;
         durationMS = MathUtil.clamp(durationMS, 0, 15000);
         return new Promise(resolve => {
-            this._forEachMotor(args.MOTOR_ID, motorIndex => {
+            this._forEachMotor(motorIndex => {
                 const motor = this._peripheral.motor(motorIndex);
                 if (motor) {
                     motor.turnOnFor(durationMS);
@@ -1324,14 +1298,12 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Turn specified motor(s) on indefinitely.
+     * Turn the motor on indefinitely.
      * @param {object} args - the block's arguments.
-     * @property {MotorID} MOTOR_ID - the motor(s) to activate.
      * @returns {Promise} - a Promise that resolves after some delay.
      */
     motorOn (args) {
-        // TODO: cast args.MOTOR_ID?
-        this._forEachMotor(args.MOTOR_ID, motorIndex => {
+        this._forEachMotor(motorIndex => {
             const motor = this._peripheral.motor(motorIndex);
             if (motor) {
                 motor.turnOn();
@@ -1346,14 +1318,12 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Turn specified motor(s) off.
+     * Turn the motor off.
      * @param {object} args - the block's arguments.
-     * @property {MotorID} MOTOR_ID - the motor(s) to deactivate.
      * @returns {Promise} - a Promise that resolves after some delay.
      */
     motorOff (args) {
-        // TODO: cast args.MOTOR_ID?
-        this._forEachMotor(args.MOTOR_ID, motorIndex => {
+        this._forEachMotor(motorIndex => {
             const motor = this._peripheral.motor(motorIndex);
             if (motor) {
                 motor.turnOff();
@@ -1368,15 +1338,13 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Turn specified motor(s) off.
+     * Set the motor's power and turn it on.
      * @param {object} args - the block's arguments.
-     * @property {MotorID} MOTOR_ID - the motor(s) to be affected.
      * @property {int} POWER - the new power level for the motor(s).
      * @returns {Promise} - a Promise that resolves after some delay.
      */
     startMotorPower (args) {
-        // TODO: cast args.MOTOR_ID?
-        this._forEachMotor(args.MOTOR_ID, motorIndex => {
+        this._forEachMotor(motorIndex => {
             const motor = this._peripheral.motor(motorIndex);
             if (motor) {
                 motor.power = MathUtil.clamp(Cast.toNumber(args.POWER), 0, 100);
@@ -1392,16 +1360,14 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Set the direction of rotation for specified motor(s).
+     * Set the direction of rotation for the motor.
      * If the direction is 'reverse' the motor(s) will be reversed individually.
      * @param {object} args - the block's arguments.
-     * @property {MotorID} MOTOR_ID - the motor(s) to be affected.
      * @property {MotorDirection} MOTOR_DIRECTION - the new direction for the motor(s).
      * @returns {Promise} - a Promise that resolves after some delay.
      */
     setMotorDirection (args) {
-        // TODO: cast args.MOTOR_ID?
-        this._forEachMotor(args.MOTOR_ID, motorIndex => {
+        this._forEachMotor(motorIndex => {
             const motor = this._peripheral.motor(motorIndex);
             if (motor) {
                 switch (args.MOTOR_DIRECTION) {
@@ -1578,30 +1544,14 @@ class Scratch3WeDo2Blocks {
     }
 
     /**
-     * Call a callback for each motor indexed by the provided motor ID.
-     * @param {MotorID} motorID - the ID specifier.
-     * @param {Function} callback - the function to call with the numeric motor index for each motor.
+     * Call a callback for each motor port. A WeDo 2.0 kit has one motor, and it may be plugged into either port, so
+     * every motor block drives both. This includes blocks saved with "motor A" or "motor B" before the motor menu
+     * was removed.
+     * @param {Function} callback - the function to call with the numeric motor index for each port.
      * @private
      */
-    _forEachMotor (motorID, callback) {
-        let motors;
-        switch (motorID) {
-        case WeDo2MotorLabel.A:
-            motors = [0];
-            break;
-        case WeDo2MotorLabel.B:
-            motors = [1];
-            break;
-        case WeDo2MotorLabel.ALL:
-        case WeDo2MotorLabel.DEFAULT:
-            motors = [0, 1];
-            break;
-        default:
-            log.warn(`Invalid motor ID: ${motorID}`);
-            motors = [];
-            break;
-        }
-        for (const index of motors) {
+    _forEachMotor (callback) {
+        for (const index of [0, 1]) {
             callback(index);
         }
     }

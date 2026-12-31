@@ -10,11 +10,12 @@ const svgURI = body => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
 
 const WeDo2Icons = {
     // Devices, shown large at the start of each block.
+    // A plain gear.
     MOTOR: svgURI(
-        '<rect x="2" y="7" width="12" height="10" rx="2"/>' +
-        '<path d="M14 12h3"/>' +
-        '<circle cx="20" cy="12" r="2.5"/>' +
-        '<path d="M5 10v4M8 10v4M11 10v4"/>'
+        '<path d="M19.3 9.8L22 10v4l-2.7.2l-.6 1.3l1.8 2.1l-2.9 2.9l-2.1-1.8l-1.3.6L14 22h-4l-.2-2.7l-1.3-.6' +
+        'l-2.1 1.8l-2.9-2.9l1.8-2.1l-.6-1.3L2 14v-4l2.7-.2l.6-1.3l-1.8-2.1l2.9-2.9l2.1 1.8l1.3-.6L10 2h4l.2 2.7' +
+        'l1.3.6l2.1-1.8l2.9 2.9l-1.8 2.1z"/>' +
+        '<circle cx="12" cy="12" r="3"/>'
     ),
     LIGHT: svgURI(
         '<path d="M9 18h6M10 21h4"/>' +
