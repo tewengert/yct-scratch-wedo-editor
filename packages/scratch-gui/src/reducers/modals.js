@@ -1,6 +1,7 @@
 const OPEN_MODAL = 'scratch-gui/modals/OPEN_MODAL';
 const CLOSE_MODAL = 'scratch-gui/modals/CLOSE_MODAL';
 
+const MODAL_ABOUT = 'aboutModal';
 const MODAL_BACKDROP_LIBRARY = 'backdropLibrary';
 const MODAL_COSTUME_LIBRARY = 'costumeLibrary';
 const MODAL_DEBUG = 'debugModal';
@@ -14,6 +15,7 @@ const MODAL_CONNECTION = 'connectionModal';
 const MODAL_TIPS_LIBRARY = 'tipsLibrary';
 
 const initialState = {
+    [MODAL_ABOUT]: false,
     [MODAL_BACKDROP_LIBRARY]: false,
     [MODAL_COSTUME_LIBRARY]: false,
     [MODAL_DEBUG]: false,
@@ -60,6 +62,9 @@ const openBackdropLibrary = function () {
 const openCostumeLibrary = function () {
     return openModal(MODAL_COSTUME_LIBRARY);
 };
+const openAboutModal = function () {
+    return openModal(MODAL_ABOUT);
+};
 const openDebugModal = function () {
     return openModal(MODAL_DEBUG);
 };
@@ -93,6 +98,9 @@ const closeBackdropLibrary = function () {
 const closeCostumeLibrary = function () {
     return closeModal(MODAL_COSTUME_LIBRARY);
 };
+const closeAboutModal = function () {
+    return closeModal(MODAL_ABOUT);
+};
 const closeDebugModal = function () {
     return closeModal(MODAL_DEBUG);
 };
@@ -125,6 +133,7 @@ export {
     initialState as modalsInitialState,
     openBackdropLibrary,
     openCostumeLibrary,
+    openAboutModal,
     openDebugModal,
     openExtensionLibrary,
     openLoadingProject,
@@ -136,6 +145,7 @@ export {
     openConnectionModal,
     closeBackdropLibrary,
     closeCostumeLibrary,
+    closeAboutModal,
     closeDebugModal,
     closeExtensionLibrary,
     closeLoadingProject,

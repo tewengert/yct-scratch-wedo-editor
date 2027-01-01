@@ -41,6 +41,7 @@ import styles from './gui.css';
 import codeIcon from './icon--code.svg';
 import costumesIcon from './icon--costumes.svg';
 import soundsIcon from './icon--sounds.svg';
+import AboutModal from '../about-modal/about-modal.jsx';
 import DebugModal from '../debug-modal/debug-modal.jsx';
 import {setPlatform} from '../../reducers/platform.js';
 import {setTheme} from '../../reducers/settings.js';
@@ -145,6 +146,7 @@ const GUIComponent = props => {
         connectionModalVisible,
         costumeLibraryVisible,
         costumesTabVisible,
+        aboutModalVisible,
         debugModalVisible,
         onDebugModalClose,
         onTutorialSelect,
@@ -181,6 +183,7 @@ const GUIComponent = props => {
         onProjectTelemetryEvent,
         onRequestCloseBackdropLibrary,
         onRequestCloseCostumeLibrary,
+        onRequestCloseAboutModal,
         onRequestCloseDebugModal,
         onRequestCloseTelemetryModal,
         onSeeCommunity,
@@ -324,6 +327,9 @@ const GUIComponent = props => {
                             vm={vm}
                             onRequestClose={onRequestCloseCostumeLibrary}
                         />
+                    ) : null}
+                    {aboutModalVisible ? (
+                        <AboutModal onRequestClose={onRequestCloseAboutModal} />
                     ) : null}
                     {<DebugModal
                         isOpen={debugModalVisible}
@@ -588,6 +594,7 @@ GUIComponent.propTypes = {
     children: PropTypes.node,
     costumeLibraryVisible: PropTypes.bool,
     costumesTabVisible: PropTypes.bool,
+    aboutModalVisible: PropTypes.bool,
     debugModalVisible: PropTypes.bool,
     hasActiveMembership: PropTypes.bool,
     onDebugModalClose: PropTypes.func,
@@ -618,6 +625,7 @@ GUIComponent.propTypes = {
     onOpenRegistration: PropTypes.func,
     onRequestCloseBackdropLibrary: PropTypes.func,
     onRequestCloseCostumeLibrary: PropTypes.func,
+    onRequestCloseAboutModal: PropTypes.func,
     onRequestCloseDebugModal: PropTypes.func,
     onRequestCloseTelemetryModal: PropTypes.func,
     onSeeCommunity: PropTypes.func,

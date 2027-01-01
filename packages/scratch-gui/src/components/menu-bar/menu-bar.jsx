@@ -31,7 +31,7 @@ import EditMenu from './edit-menu.jsx';
 import ModeMenu from './mode-menu.jsx';
 import AboutMenu from './about-menu.jsx';
 
-import {openDebugModal} from '../../reducers/modals';
+import {openAboutModal, openDebugModal} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
 import {
     isTimeTravel220022BC,
@@ -65,6 +65,7 @@ import profileIcon from './icon--profile.png';
 import remixIcon from './icon--remix.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import debugIcon from '../debug-modal/icons/icon--debug.svg';
+import aboutIcon from './icon--about.svg';
 
 import youcantechLogo from './youcantech-logo.png';
 import ninetiesLogo from './nineties_logo.svg';
@@ -78,6 +79,11 @@ import {AccountMenuOptionsPropTypes} from '../../lib/account-menu-options';
 import AccountMenu from './account-menu.jsx';
 
 const ariaMessages = defineMessages({
+    about: {
+        id: 'gui.menuBar.about',
+        defaultMessage: 'About',
+        description: 'Label of the menu bar button that opens the About window with the licence and credits'
+    },
     debug: {
         id: 'gui.menuBar.debug',
         defaultMessage: 'Debug',
@@ -473,6 +479,19 @@ class MenuBar extends React.Component {
                                 <FormattedMessage {...ariaMessages.debug} />
                             </span>
                         </button>
+                        <button
+                            aria-label={this.props.intl.formatMessage(ariaMessages.about)}
+                            className={classNames(styles.menuBarItem, styles.noOffset, styles.hoverable)}
+                            onClick={this.props.onOpenAboutModal}
+                        >
+                            <img
+                                className={styles.helpIcon}
+                                src={aboutIcon}
+                            />
+                            <span className={styles.debugLabel}>
+                                <FormattedMessage {...ariaMessages.about} />
+                            </span>
+                        </button>
                     </div>
                 </div>
 
@@ -695,6 +714,7 @@ MenuBar.propTypes = {
     onClickSaveAsCopy: PropTypes.func,
     onLogOut: PropTypes.func,
     onOpenRegistration: PropTypes.func,
+    onOpenAboutModal: PropTypes.func,
     onOpenDebugModal: PropTypes.func,
     onProjectTelemetryEvent: PropTypes.func,
     onRequestCloseLogin: PropTypes.func,
@@ -772,6 +792,7 @@ const mapStateToProps = (state, ownProps) => {
 
 const mapDispatchToProps = (dispatch, ownProps) => ({
     autoUpdateProject: () => dispatch(autoUpdateProject()),
+    onOpenAboutModal: () => dispatch(openAboutModal()),
     onOpenDebugModal: () => dispatch(openDebugModal()),
     onClickNew: needSave => dispatch(requestNewProject(needSave)),
     onClickLogin: ownProps.onClickLogin ?? (() => dispatch(openLoginMenu())),

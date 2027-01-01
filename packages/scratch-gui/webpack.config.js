@@ -1,3 +1,4 @@
+const {execSync} = require('child_process');
 const path = require('path');
 const webpack = require('webpack');
 
@@ -8,6 +9,18 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ScratchWebpackConfigBuilder = require('scratch-webpack-configuration');
 
 // const STATIC_PATH = process.env.STATIC_PATH || '/static';
+
+// The git commit this build is made from, for the About window's source link. Vercel names it in
+// VERCEL_GIT_COMMIT_SHA; elsewhere git answers. Empty when neither knows, and the link then goes to the repository.
+const getSourceCommit = () => {
+    if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+    try {
+        return execSync('git rev-parse HEAD', {cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore']}).toString()
+            .trim();
+    } catch {
+        return '';
+    }
+};
 
 const commonHtmlWebpackPluginOptions = {
     // Google Tag Manager ID
@@ -76,7 +89,8 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         'process.env.DEBUG': Boolean(process.env.DEBUG),
         'process.env.GA_ID': `"${process.env.GA_ID || 'UA-000000-01'}"`,
         'process.env.GTM_ENV_AUTH': `"${process.env.GTM_ENV_AUTH || ''}"`,
-        'process.env.GTM_ID': process.env.GTM_ID ? `"${process.env.GTM_ID}"` : null
+        'process.env.GTM_ID': process.env.GTM_ID ? `"${process.env.GTM_ID}"` : null,
+        'process.env.YCT_SOURCE_COMMIT': JSON.stringify(getSourceCommit())
     }))
     .addPlugin(new CopyWebpackPlugin({
         patterns: [

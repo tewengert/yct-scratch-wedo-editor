@@ -39,6 +39,7 @@ the blocks and talks to the robot).
 | Which picture each flag, broadcast, wait, repeat, if and stop block shows | `scratch-gui/src/lib/icon-blocks.js` |
 | WeDo 2.0 blocks (and setting the light back to blue when the program stops), and which picture each shows | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
 | Bluetooth discovery and connection timeout | `scratch-vm/src/io/ble.js` |
+| About window (licence, source link for the running version, credits) | `scratch-gui/src/components/about-modal/`, `scratch-gui/src/lib/source-info.js`, `scratch-gui/webpack.config.js` |
 | Menu bar (logo, green flag, Connect Robot) | `scratch-gui/src/components/menu-bar/menu-bar.jsx` |
 | Sensor readings and variable values below the stage | `scratch-gui/src/containers/readings-panel.jsx`, `scratch-gui/src/components/readings-panel/` |
 | Editor layout (Code, Pictures and Sounds tabs, small stage, no sprite pane) | `scratch-gui/src/components/gui/gui.jsx` |
