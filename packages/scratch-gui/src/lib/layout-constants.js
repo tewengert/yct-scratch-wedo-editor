@@ -49,6 +49,9 @@ export default {
     standardStageWidth: 480,
     standardStageHeight: 360,
     fullSizeMinWidth: 1096,
+    // Narrower windows keep the small stage, so the code area keeps its room. stage-header.css hides the stage
+    // size buttons below this width too.
+    largeStageMinWidth: 1024,
     fullSizePaintMinWidth: 1250
 };
 

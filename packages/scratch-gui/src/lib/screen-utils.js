@@ -23,10 +23,11 @@ const STAGE_DIMENSION_DEFAULTS = {
  * Resolve the current GUI and browser state to an actual stage size enum value.
  * @param {STAGE_SIZE_MODES} stageSizeMode - the state of the stage size toggle button.
  * @param {boolean} isFullSize - true if the window is large enough for the large stage at its full size.
+ * @param {boolean} [fitsLargeStage] - false if the window is too narrow for the large stage beside the code.
  * @returns {STAGE_DISPLAY_SIZES} - the stage size enum value we should use in this situation.
  */
-const resolveStageSize = (stageSizeMode, isFullSize) => {
-    if (stageSizeMode === STAGE_SIZE_MODES.small) {
+const resolveStageSize = (stageSizeMode, isFullSize, fitsLargeStage = true) => {
+    if (stageSizeMode === STAGE_SIZE_MODES.small || !fitsLargeStage) {
         return STAGE_DISPLAY_SIZES.small;
     }
     if (isFullSize) {

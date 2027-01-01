@@ -263,6 +263,7 @@ const StageHeaderComponent = function (props) {
                 []
             ) : (
                 <ToggleButtons
+                    className={styles.stageSizeToggle}
                     buttons={[
                         {
                             handleClick: onSetStageSmall,

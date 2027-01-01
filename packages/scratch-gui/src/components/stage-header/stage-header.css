@@ -41,6 +41,13 @@
     display: flex;
 }
 
+/* Below this width the stage stays small (layout.largeStageMinWidth), so there is no size to pick. */
+@media only screen and (max-width: 1023px) {
+    .stage-size-toggle {
+        display: none;
+    }
+}
+
 .stage-size-row > *, .unselect-wrapper {
     /* Use a white background so semi-transparent selection states look correct */
     background-color: $ui-white;

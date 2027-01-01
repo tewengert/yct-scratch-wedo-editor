@@ -6,9 +6,12 @@ body,
     height: 100%;
     margin: 0;
 
-    /* Setting min height/width makes the UI scroll below those sizes */
-    min-width: 1024px;
-    min-height: 640px; /* Min height to fit sprite/backdrop button */
+    /*
+        Setting min height/width makes the UI scroll below those sizes. The width fits the code area's minimum
+        (gui.css .editor-wrapper) beside the small stage, so 960px-wide tablets fit without scrolling.
+    */
+    min-width: 860px;
+    min-height: 480px;
 }
 
 /* @todo: move globally? Safe / side FX, for blocks particularly? */

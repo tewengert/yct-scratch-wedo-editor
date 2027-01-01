@@ -42,10 +42,9 @@
 
 .editor-wrapper {
     /*
-        This is carefully balanced--  the minimum width at which the GUI will be displayed is 1024px.
-        At that size, the stage pane is 408px wide, with $space of padding to each side.
-        However, we must also add the border width to the stage pane. All-in-all, the stage pane's final width is
-        408px + ($space + $stage-standard-border-width * 2) (one border & padding per left/right side).
+        The code area's minimum width: what is left of a 1024px window beside a 408px stage pane with its padding
+        and borders ($space + $stage-standard-border-width per side). Below 1024px the stage stays small
+        (layout.largeStageMinWidth), and the page's minimum width (playground/index.css) fits this beside it.
 
         @todo This is in place to prevent "doubling up" of horizontal scrollbars in narrow windows, but there are likely
         much better ways to solve that (e.g. undo #2124, remove this flex-basis entirely). However, they run their own

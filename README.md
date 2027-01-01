@@ -14,6 +14,8 @@ This is a modified Scratch editor for the **LEGO WeDo 2.0** robot, made by
 - **Readings below the stage:** live distance and tilt readings while the robot is connected, and the value of every
   variable.
 - **Connect Robot button:** one big button in the menu bar connects the robot and shows its name once connected.
+- **Fits small tablets:** the editor fits screens down to 960 px wide without scrolling. Below 1024 px the stage
+  stays small.
 - **No Scratch Link needed:** the robot connects over Bluetooth right in the browser (Chrome or Edge).
 
 ## Where things live
