@@ -11,6 +11,8 @@ This is a modified Scratch editor for the **LEGO WeDo 2.0** robot, made by
 - **Pictures and Sounds:** kids pick backdrops (including Mars) and sounds in the Pictures and Sounds tabs, then use
   them with the Output blocks. A small stage shows the backdrop.
 - **Picture blocks:** most blocks show icons instead of words.
+- **Readings below the stage:** live distance and tilt readings while the robot is connected, and the value of every
+  variable.
 - **Connect Robot button:** one big button in the menu bar connects the robot and shows its name once connected.
 - **No Scratch Link needed:** the robot connects over Bluetooth right in the browser (Chrome or Edge).
 
@@ -36,6 +38,7 @@ the blocks and talks to the robot).
 | WeDo 2.0 blocks (and setting the light back to blue when the program stops), and which picture each shows | `scratch-vm/src/extensions/scratch3_wedo2/index.js`, `scratch-vm/src/extensions/scratch3_wedo2/icons.js` |
 | Bluetooth discovery and connection timeout | `scratch-vm/src/io/ble.js` |
 | Menu bar (logo, green flag, Connect Robot) | `scratch-gui/src/components/menu-bar/menu-bar.jsx` |
+| Sensor readings and variable values below the stage | `scratch-gui/src/containers/readings-panel.jsx`, `scratch-gui/src/components/readings-panel/` |
 | Editor layout (Code, Pictures and Sounds tabs, small stage, no sprite pane) | `scratch-gui/src/components/gui/gui.jsx` |
 | Editing the stage: code, backdrops and sounds belong to it; old projects' sprite code moves onto it | `scratch-gui/src/lib/edit-stage.js` |
 | Default project (only the stage, no cat) | `scratch-gui/src/lib/default-project/` |

@@ -209,4 +209,7 @@ const defineIconBlocks = function (ScratchBlocks) {
     };
 };
 
-export default defineIconBlocks;
+export {
+    defineIconBlocks as default,
+    iconURI
+};
