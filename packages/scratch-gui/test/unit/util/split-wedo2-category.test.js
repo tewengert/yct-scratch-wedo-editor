@@ -2,7 +2,7 @@ import splitWedo2Category, {WEDO2_COLORS, WEDO2_OUTPUT_ID, colorWedo2Blocks} fro
 
 const names = {motor: 'Motor', sensors: 'Sensors'};
 
-const wedo2XML = '<category name="WeDo 2.0" toolboxitemid="wedo2" showStatusButton="true" ' +
+const wedo2XML = '<category name="WeDo 2.0" toolboxitemid="wedo2" ' +
     'colour="#0FBD8C" secondaryColour="#0DA57A" iconURI="icon">' +
     '<block type="wedo2_motorOnFor"><value name="DURATION"><shadow type="math_number">' +
     '<field name="NUM">1</field></shadow></value></block>' +
@@ -33,7 +33,6 @@ describe('splitWedo2Category', () => {
         const motor = parse(result[1].xml);
         expect(motor.getAttribute('name')).toBe('Motor');
         expect(motor.getAttribute('toolboxitemid')).toBe('wedo2');
-        expect(motor.getAttribute('showStatusButton')).toBe('true');
         expect(motor.hasAttribute('iconURI')).toBe(false);
         expect(blockTypes(motor)).toEqual(['wedo2_motorOnFor']);
         expect(motor.querySelector('field[name="NUM"]').textContent).toBe('1');
@@ -41,7 +40,6 @@ describe('splitWedo2Category', () => {
         const sensors = parse(result[2].xml);
         expect(sensors.getAttribute('name')).toBe('Sensors');
         expect(sensors.getAttribute('toolboxitemid')).toBe('wedo2Sensors');
-        expect(sensors.hasAttribute('showStatusButton')).toBe(false);
         expect(sensors.hasAttribute('iconURI')).toBe(false);
         expect(sensors.getAttribute('colour')).toBe(WEDO2_COLORS.sensors.colourPrimary);
         expect(sensors.getAttribute('secondaryColour')).toBe(WEDO2_COLORS.sensors.colourTertiary);

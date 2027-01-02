@@ -950,7 +950,6 @@ class Scratch3WeDo2Blocks {
             id: Scratch3WeDo2Blocks.EXTENSION_ID,
             name: 'WeDo 2.0',
             blockIconURI: iconURI,
-            showStatusButton: true,
             // The blocks show icons instead of words (see ./icons.js), so their text needs no translation.
             blocks: [
                 {

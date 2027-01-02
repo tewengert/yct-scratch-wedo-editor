@@ -130,7 +130,6 @@ const splitWedo2Category = (categoriesXML, names) => {
     motor.setAttribute('name', names.motor);
     sensors.setAttribute('name', names.sensors);
     sensors.setAttribute('toolboxitemid', SENSORS_ID);
-    sensors.removeAttribute('showStatusButton');
     setCategoryColors(motor, WEDO2_COLORS.motor);
     setCategoryColors(sensors, WEDO2_COLORS.sensors);
 

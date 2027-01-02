@@ -11,6 +11,11 @@ test('reporters have no monitor checkbox, since the editor has no stage to show 
     t.end();
 });
 
+test('the palette has no connection status button, since the Connect Robot button shows the connection', t => {
+    t.notOk(new WeDo2(new Runtime()).getInfo().showStatusButton);
+    t.end();
+});
+
 test('motor blocks have no motor menu, since a kit has one motor', t => {
     const motorBlocks = new WeDo2(new Runtime()).getInfo().blocks
         .filter(block => ['motorOnFor', 'motorOn', 'motorOff', 'startMotorPower', 'setMotorDirection']
